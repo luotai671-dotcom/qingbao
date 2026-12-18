@@ -54,10 +54,14 @@
 1. **本地 HTTP 预览（含完整 302 中间件）**：
    - 运行 `npm run build` 后执行 `npm start`（默认监听 `http://127.0.0.1:4321`）。
    - 不得仅通过浏览器直接双击 `file://` 打开 HTML 测试 302 跳转。
-2. **Cloudflare Pages 部署**：
+2. **Cloudflare Workers 部署（`wrangler.jsonc` + `worker.js`，当前默认支持 `npx wrangler deploy`）**：
+   - 构建命令：`npm run build`，部署命令：`npx wrangler deploy`。
+   - 根目录已配置 `wrangler.jsonc`（`assets.directory: "./dist"`、`assets.run_worker_first: ["/go/*"]`）与 `worker.js`，优先拦截 `/go/<id>` 并读取 `functions/_go-targets.js` 返回 HTTP 302，其余页面自动交给静态资产托管并支持 `404.html`。
+   - 注意：`wrangler.jsonc` 中的 `"name"` 默认为 `"qingbao"`，如您在 Cloudflare Dashboard 中创建的 Worker 名称不同，请同步改为一致。
+3. **Cloudflare Pages 部署**：
    - 构建命令：`npm run build`，输出目录：`dist`。
    - `functions/go/[id].js` 自动接管 `/go/<id>` 请求，读取构建同步生成的 `functions/_go-targets.js`，返回 HTTP 302 与 `no-store` / `no-referrer` / `noindex, nofollow` 响应头。
-3. **Vercel 部署**：
+4. **Vercel 部署**：
    - 已在根目录配置 `vercel.json` 与 `api/go/[id].js`，同步读取 `api/_go-targets.mjs` 返回 HTTP 302。
-4. **独立 Node.js / Nginx 反代部署**：
+5. **独立 Node.js / Nginx 反代部署**：
    - 直接运行 `node server/server.mjs`（可通过 `PORT` 与 `HOST` 环境变量指定监听地址）。

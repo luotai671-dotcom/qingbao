@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createAppServer } from '../server/server.mjs';
 import { PAGES } from '../src/data/pages.mjs';
 import { DOSSIERS_PART_1 } from '../src/data/dossiers-part1.mjs';
@@ -1246,13 +1246,50 @@ async function main() {
     };
     const avgFetchMs = (fetchLatenciesMs.reduce((acc, v) => acc + v, 0) / fetchLatenciesMs.length).toFixed(2);
 
-    // 9. 验证 Cloudflare Pages & Vercel 受控映射文件包含完整 23 家原始链接
+    // 9. 验证 Cloudflare Workers (wrangler.jsonc + worker.js)、Cloudflare Pages & Vercel 受控映射与直达逻辑
     const cfTargets = await fs.readFile(path.join(ROOT, 'functions', '_go-targets.js'), 'utf8');
     const vcTargets = await fs.readFile(path.join(ROOT, 'api', '_go-targets.mjs'), 'utf8');
     for (const s of services) {
       assert(cfTargets.includes(s.affiliate_url), `Cloudflare _go-targets.js 遗漏 ${s.id}`, failures);
       assert(vcTargets.includes(s.affiliate_url), `Vercel _go-targets.mjs 遗漏 ${s.id}`, failures);
     }
+
+    const wranglerConfig = JSON.parse(await fs.readFile(path.join(ROOT, 'wrangler.jsonc'), 'utf8'));
+    assert(wranglerConfig.main === 'worker.js', `wrangler.jsonc main 应为 worker.js，实际 ${wranglerConfig.main}`, failures);
+    assert(wranglerConfig.assets?.directory === './dist', `wrangler.jsonc assets.directory 应为 ./dist`, failures);
+    assert(
+      Array.isArray(wranglerConfig.assets?.run_worker_first) && wranglerConfig.assets.run_worker_first.includes('/go/*'),
+      'wrangler.jsonc assets.run_worker_first 应包含 "/go/*"',
+      failures
+    );
+
+    const { default: workerHandler } = await import(pathToFileURL(path.join(ROOT, 'worker.js')).href);
+    let delegatedHomeToAssets = false;
+    const mockEnv = {
+      ASSETS: {
+        fetch: async (req) => {
+          if (new URL(req.url).pathname === '/') delegatedHomeToAssets = true;
+          return new Response('ok', { status: 200 });
+        }
+      }
+    };
+    const wHomeRes = await workerHandler.fetch(new Request(`${site.domain}/`), mockEnv);
+    assert(delegatedHomeToAssets && wHomeRes.status === 200, 'worker.js 未将普通页面请求委托给 env.ASSETS.fetch', failures);
+
+    for (const s of services) {
+      for (const pathVariant of [`/go/${s.id}`, `/go/${s.id}/`]) {
+        const wRes = await workerHandler.fetch(new Request(`${site.domain}${pathVariant}`), mockEnv);
+        assert(wRes.status === 302, `worker.js ${pathVariant} 期望 302，实际 ${wRes.status}`, failures);
+        assert(wRes.headers.get('location') === s.affiliate_url, `worker.js ${pathVariant} Location 失配`, failures);
+        const wCc = wRes.headers.get('cache-control') || '';
+        assert(wCc.includes('no-store') && wCc.includes('no-cache'), `worker.js ${pathVariant} 缺少 no-store/no-cache`, failures);
+        assert(wRes.headers.get('referrer-policy') === 'no-referrer', `worker.js ${pathVariant} Referrer-Policy 必须为 no-referrer`, failures);
+        const wXr = wRes.headers.get('x-robots-tag') || '';
+        assert(wXr.includes('noindex') && wXr.includes('nofollow'), `worker.js ${pathVariant} X-Robots-Tag 必须含 noindex, nofollow`, failures);
+      }
+    }
+    const wUnknownRes = await workerHandler.fetch(new Request(`${site.domain}/go/unknown-probe`), mockEnv);
+    assert(wUnknownRes.status === 404, `worker.js 未知 /go/ 路径应返回 404，实际 ${wUnknownRes.status}`, failures);
 
     // 10. 验证项目根目录同步的 index.html、robots.txt 与 assets/ 一致且无违规路径
     const [distIndex, rootIndex, distRobots, rootRobots] = await Promise.all([
