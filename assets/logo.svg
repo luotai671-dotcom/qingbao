@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 44" fill="none" role="img" aria-label="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY 标志">
+  <rect x="2" y="2" width="40" height="40" rx="8" fill="#1F2124"/>
+  <rect x="4" y="4" width="36" height="36" rx="6" stroke="#645D72" stroke-width="1"/>
+  <circle cx="22" cy="22" r="12" stroke="#C6841E" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+  <circle cx="22" cy="22" r="6" stroke="#F4F1EB" stroke-width="1.5"/>
+  <path d="M22 6V12M22 32V38M6 22H12M32 22H38" stroke="#645D72" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M22 22L31 13" stroke="#E04F22" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="22" cy="22" r="2.8" fill="#E04F22"/>
+  <circle cx="31" cy="13" r="2.2" fill="#E04F22"/>
+  <text x="52" y="20" fill="#1F2124" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.5">机场情报观察站</text>
+  <text x="52" y="34" fill="#645D72" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="7.6" font-weight="700" letter-spacing="0.7">AIRPORT INTELLIGENCE OBSERVATORY</text>
+</svg>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursor AI 编程编辑器深度联网与排障指南：TUN设置、HTTP/2与选型 | 机场情报观察站</title>
+  <meta name="description" content="详细讲解 Cursor 的全仓库索引与 Agent 功能、账号注册及模型切换、免费与付费配额机制、TUN 模式解决客户端不走代理及与 GitHub Copilot 对比。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/ai/cursor/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="Cursor AI 编程编辑器深度联网与排障指南：TUN设置、HTTP/2与选型 | 机场情报观察站">
+  <meta property="og:description" content="详细讲解 Cursor 的全仓库索引与 Agent 功能、账号注册及模型切换、免费与付费配额机制、TUN 模式解决客户端不走代理及与 GitHub Copilot 对比。">
+  <meta property="og:url" content="https://jichangqingbao.click/ai/cursor/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — Cursor AI 编程编辑器深度联网与排障指南：TUN设置、HTTP/2与选型 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cursor AI 编程编辑器深度联网与排障指南：TUN设置、HTTP/2与选型 | 机场情报观察站">
+  <meta name="twitter:description" content="详细讲解 Cursor 的全仓库索引与 Agent 功能、账号注册及模型切换、免费与付费配额机制、TUN 模式解决客户端不走代理及与 GitHub Copilot 对比。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor 深度使用与联网配置完整指南","description":"详细讲解 Cursor 的全仓库索引与 Agent 功能、账号注册及模型切换、免费与付费配额机制、TUN 模式解决客户端不走代理及与 GitHub Copilot 对比。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/ai/cursor/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"AI工具观察","item":"https://jichangqingbao.click/lab/ai-tools/"},{"@type":"ListItem","position":3,"name":"Cursor","item":"https://jichangqingbao.click/ai/cursor/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"浏览器能丝滑打开 GitHub 和官网，为什么 Cursor 里的对话与 Tab 补全一直报 Connection Failed？","acceptedAnswer":{"@type":"Answer","text":"因为 Cursor 底层的对话、索引上传与模型请求主要由内部后台独立进程发起，它们并不总是自动遵守仅对浏览器生效的系统代理开关。解决最彻底的办法是在桌面端代理软件中开启 TUN 模式接管全局网卡流量，或在 Cursor 内部设置 http.proxy 并关闭 HTTP/2 回退测试。"}},{"@type":"Question","name":"Cursor 里内置的 Network Diagnostics 检测工具提示 HTTP/2 失败怎么办？","acceptedAnswer":{"@type":"Answer","text":"先确认所选机场节点的延迟稳定度正常，随后打开 Cursor 设置搜索 disableHttp2 并勾选启用「Disable HTTP/2」，强制让客户端回退使用兼容性更广泛的 HTTP/1.1 通信。这项调整对绝大多数因为中间链路或协议头处理引发的偶发卡死非常有效。"}},{"@type":"Question","name":"开启 TUN 模式让 Cursor 全程走代理，会不会导致我本地调试的 127.0.0.1 服务打不开？","acceptedAnswer":{"@type":"Answer","text":"只要您使用的客户端配置了正常的标准分流规则（默认把 127.0.0.0/8、::1 及局域网私网段排在最顶端直连），所有本地调试端口、数据库和 Docker 容器都会直接本地走回环而不经代理，完全不影响全栈本地开发。"}},{"@type":"Question","name":"我在 WSL2 或者用 Cursor Remote-SSH 连着远程 Linux 服务器写代码，代理要配在哪里？","acceptedAnswer":{"@type":"Answer","text":"这取决于请求是由谁发出的。如果使用的是位于远端 Linux 机器上的语言扩展及代码索引上传，当远端服务器自身无法直连海外 AI 接口时，需要给远程服务器终端也配置合规代理转发，或对本地 Windows 11 的 WSL2 启用镜像网络模式自动共享宿主 TUN。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/lab/ai-tools/" aria-current="page">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/lab/ai-tools/">AI工具观察</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Cursor</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">AI GUIDE // AI编程工具</span>
+          <h1 class="page-title">Cursor — 功能场景、账户操作、付费边界与稳定联网完整指南</h1>
+          <p class="page-lead">基于 VS Code 深度重构的 AI 原生代码编辑器，凭借 Tab 多行智能预测与 Agent 跨文件自动化重构重塑研发体验。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：AI 工具官方功能说明与观察站联网排障档案</span>
+            <span>最近更新：2026-12-18</span>
+            <span>所属分类：<a href="/ai/category/coding/">AI编程工具</a> · 9 分钟</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="https://www.cursor.com/" target="_blank" rel="noopener noreferrer">访问 Cursor 官网</a>
+            <a class="btn btn-outline" href="/ai/category/coding/">所属分类：AI编程工具</a>
+            <a class="btn btn-outline" href="/lab/ai-tools/">返回 AI 工具导航中心</a>
+          </div>
+        </header>
+
+        <section class="section-block article-prose" id="cursor-positioning-workflow">
+        <div class="section-head"><h2>一、Cursor 编辑器产品定位、核心功能与全栈开发场景</h2></div>
+        <p>Cursor 并非普通的插件扩展，而是直接基于开源 Visual Studio Code 内核进行底层改造的 AI 原生集成开发环境（IDE）。它保留了绝大多数开发者熟悉的快捷键、主题与原有扩展生态兼容，同时将大模型推理深度揉入编辑器核心链路之中，打破了“一边在浏览器窗口复制粘贴代码、一边切回本地编辑器人工定位”的传统割裂模式。</p><p>在实际研发周期里，Cursor 的生产力集中于三大核心场景：首先是智能 Tab 多行预测与跨行光标跳转，可根据刚改完的一个变量名自动顺推下一处需要同步调整的接口定义；其次是行内局部精准改写与跨文件 Agent 代理重构，能够自动检索全项目代码库索引（Codebase Indexing），理解上下游引用关系后跨多个文件同步完成功能迭代与单元测试编写；第三是内置终端报错一键分析，运行命令行报错后可直接在原地发起原因定位与补丁修复。</p>
+        <ul><li>全库向量语义索引：自动对当前打开的项目文件夹生成加密哈希向量索引，提问时无需手动一个个 <code>@</code> 引用全部依赖文件。</li><li>多主流大模型自由调度：可在工作区根据任务复杂度在多款顶尖编程推理模型之间灵活切换。</li><li>本地隐私模式（Privacy Mode）：支持在后台设置开关，确保工程核心业务代码不被留存用于云端模型再训练。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="cursor-onboarding-ide-steps">
+        <div class="section-head"><h2>二、Cursor 账户初始化、工作区界面构成及联网接管实操步骤</h2></div>
+        <p>下载官方对应操作系统安装包后，首次打开会提供从现有 VS Code 一键迁移全部扩展、字体与快捷键布局的向导。操作界面核心分为左侧文件树与代码搜索区、中央多页签代码编辑区（选中代码块即可按组合键唤起局部生成）、右侧对话/Agent 侧边面板以及底部内置终端。由于 Cursor 后台同时包含本地 Electron 主框架、Node 辅助子进程与语言服务器（LSP）高频通信，很多开发新手最常遇到的障碍就是网页一切正常但编辑器死活连不上模型接口。</p><p>为确保索引同步、Tab 补全与终端指令一次到位稳定连通，建议按照以下四步部署本地网络环境：</p>
+        
+        <ol class="step-list"><li>1. 完成账户登录与隐私模式配置：前往官网注册并登录账户，随后在编辑器右上角齿轮设置中进入「General → Privacy Mode」按实际安全需求确认启用隐私保护，并核对当前工作区索引排除列表（<code>.cursorignore</code>）避免上传冗余构建产物目录。</li><li>2. 在代理客户端开启 TUN 虚拟网卡模式：由于桌面 IDE 后台语言进程普遍不读取系统 HTTP 网页代理开关，请参照 <a href="/clients/windows/">Windows客户端手册</a>（需先装 Service Mode）或 <a href="/clients/macos/">macOS客户端手册</a>（批准 System Extension）开启三层 TUN 接管。</li><li>3. 补全编辑器显式代理与连接测试：若暂时不便全局开 TUN，可在 Cursor 设置页搜索 <code>http.proxy</code>，填入本地客户端混合监听地址（例如 <code>http://127.0.0.1:7897</code>），并在编辑器内点击「Cursor Settings → Network → Run Diagnostics」测试 HTTP/2 与流式连接健康度。</li><li>4. 校验局域网开发服务不受影响：确保代理规则前端保留 <code>127.0.0.0/8</code>、<code>192.168.0.0/16</code> 与 <code>localhost</code> 直连白名单，使本地数据库、Docker 容器及前后端热重载服务继续高速直连。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="cursor-tiers-os-compatibility">
+        <div class="section-head"><h2>三、Cursor 免费与付费计划边界及四大桌面系统运行兼容对比</h2></div>
+        <p>Cursor 对新注册账户通常会提供一段限额体验期，之后基础免费层级依然保留基础补全与有限次数常规问答，但重度模型调用配额与索引并发优先级均会受到显著限制；升级至个人 Pro 或企业 Business 计划后，核心权益集中体现在高额度快速响应配额（Fast Requests）、无限制基础智能 Tab 补全以及团队集中隐私保护管控政策。各等级实时美元定价、快慢请求配额数及当期模型支持矩阵请以官方定价页面即时公示为准。</p><p>不同桌面平台与远程开发架构下，Cursor 的联网表现各有侧重：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>系统与运行架构</th><th>桌面代理兼容特征</th><th>高频网络排障重点</th><th>推荐配套配置</th></tr></thead><tbody><tr><td>Windows 10/11</td><td>默认跳过普通系统代理较普遍，强依赖 TUN 或内置 <code>http.proxy</code></td><td>排查 Windows Defender / 公司防火墙阻拦与残留无效环境变量</td><td>启用 Clash Verge Rev Service Mode + TUN 并保留局域网跳过</td></tr><tr><td>macOS (Apple Silicon)</td><td>自带原生 ARM64 包性能优异，易遇合盖休眠后长连接失效</td><td>注意与 <code>~/.zshrc</code> 代理环境变量及公司内网路由冲突</td><td>开启增强模式 TUN 并在规则组中将 <code>cursor.sh</code> / <code>cursor.com</code> 固定锁区</td></tr><tr><td>Linux / AppImage</td><td>依赖内核配置 <code>TUN</code> 权限或全局环境变量透传</td><td>若在无 root 桌面运行需检查 <code>/dev/net/tun</code> 与 <code>setcap</code> 权限</td><td>参照 Linux 客户端手册配合 mihomo / sing-box 透明代理运行</td></tr><tr><td>WSL2 / Remote SSH 远程开发</td><td>远程扩展宿主机在 Linux 容器或远端服务器上执行网络通信</td><td>弄清请求究竟从本地 PC 发出还是从远端服务器直接发出</td><td>Windows 11 WSL2 可开启 <code>networkingMode=mirrored</code> 共享宿主机 TUN</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="cursor-network-limits-http2">
+        <div class="section-head"><h2>四、破解 HTTP/2 报错与连接超时：网络限制、使用注意事项与专线建议</h2></div>
+        <p>使用 Cursor 期间最具代表性的故障莫过于右下角突然弹出「Connection failed」或「Error: ConnectError / HTTP/2 protocol error」。这背后通常有两重技术成因：其一是部分老旧代理中转链路或早期协议栈对多路复用 HTTP/2 长连接兼容性不佳，甚至客户端内部开启了不稳定的连接池复用；此时可先尝试在 Cursor 设置中搜索 <code>cursor.general.disableHttp2</code>，勾选回退到 HTTP/1.1 往往能迅速缓解超时；其二是使用了高丢包的廉价普通线路，导致每几百毫秒触发一次的代码联想请求和几十兆的代码库索引上传频频卡死。</p><p>在项目数据安全与合规注意事项方面，千万不要为了图省事将带有公司敏感凭证（<code>.env</code>、私钥证书）的文件留在未配置 <code>.cursorignore</code> 忽略名单的目录中同步索引；同时避免在免费未知节点池里频繁登录切换大洲区域，以免引发账户异常状态拦截。针对重度编码工作流，建议结合 <a href="/tech/iepl-vs-iplc/">IEPL与IPLC对比研究</a> 选用晚高峰丢包极低、连续性稳定的专线节点，保障全天编写思路不被断线打断。</p>
+        <ul><li>编辑器内能对话但索引（Codebase Indexing）一直卡在 0%：检查是否误屏蔽了大体积上传域名或上行链路存在严重丢包；大型仓储请先排除 <code>node_modules</code>、<code>dist</code> 等构建目录。</li><li>网络诊断工具中 DNS 或 Ping 全红：检查是否未关闭旧版终端环境变量 <code>HTTPS_PROXY</code> 指向了一个已经退出的旧端口（如旧配置 <code>7890</code>）。</li><li>同时使用本地大模型插件或内网 Git：在代理分流策略顶部明确把公司内部 Git 域名和内网私有网段设为 DIRECT。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="cursor-vs-copilot">
+        <div class="section-head"><h2>五、AI 编程工具横向比较：Cursor 与 GitHub Copilot 选型决策</h2></div>
+        <p>许多开发者在选型时会在重构生态独立的 Cursor 与依托微软 GitHub 原生体系的 GitHub Copilot 之间权衡。下表从编辑器侵入度、多模型选择、网络接管要求与工程协作特征四个维度梳理二者核心区别：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>对比维度</th><th>Cursor</th><th>GitHub Copilot</th><th>其他 IDE 内置插件方案</th></tr></thead><tbody><tr><td>架构形态</td><td>独立改造的完整 AI 原生桌面编辑器</td><td>扩展插件形态，原生嵌入 VS Code / JetBrains / Xcode 等</td><td>插件嵌入原有 IDE，依赖个人自有 API Key</td></tr><tr><td>跨文件重构深度</td><td>深度融合全库向量索引与多文件 Agent 自动化联动</td><td>依托 GitHub 生态深度补全并持续拓展多文件 Agent 编辑</td><td>通常受限于插件公开接口与上下文装配粒度</td></tr><tr><td>网络配置难点</td><td>易遭遇 HTTP/2 协议回落兼容问题及整库索引上行传输</td><td>高度绑定 <code>github.com</code> 与微软认证，受企业/个人 IDE 代理透传影响大</td><td>需同时调通插件请求与第三方大模型 API 端点可达性</td></tr><tr><td>理想适用人群</td><td>能适应 VS Code 操作体系、追求极致全库 AI 编程效率的个人与团队</td><td>重度依赖 JetBrains（IDEA/PyCharm）等特定原生 IDE 且深度绑定 GitHub 的研发人员</td><td>需要精细自定义私有模型接口或严格合规隔离的团队</td></tr></tbody></table></div>
+        
+      </section>
+        <section class="section-block" id="ai-related-reading">
+            <div class="section-head">
+              <h2>延伸阅读与关联配置文章推荐</h2>
+              <span class="section-sub">RELATED GUIDES</span>
+            </div>
+            <div class="dossiers-grid">
+              <article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/ai/category/coding/">AI编程工具分类观察</a></h3>
+                    <p class="dossier-summary">了解桌面编辑器与语言服务器的联网共通规范</p>
+                  </article><article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/ai/github-copilot/">GitHub Copilot 联网排障指南</a></h3>
+                    <p class="dossier-summary">对比内置 IDE 插件与独立 AI 原生编辑器差异</p>
+                  </article><article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/dossier/tun-mode-vs-system-proxy-architecture/">D-10 · TUN 虚拟网卡与系统代理深度对比</a></h3>
+                    <p class="dossier-summary">解决浏览器通畅但桌面 IDE 报错超时的根因</p>
+                  </article><article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/dossier/remote-work-github-ssh-stability/">D-14 · 远程办公、GitHub 与 SSH 长连接保活</a></h3>
+                    <p class="dossier-summary">降低开发工具在晚高峰连续掉线与丢包的调优方案</p>
+                  </article>
+            </div>
+          </section>
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>浏览器能丝滑打开 GitHub 和官网，为什么 Cursor 里的对话与 Tab 补全一直报 Connection Failed？</h3>
+            <p>因为 Cursor 底层的对话、索引上传与模型请求主要由内部后台独立进程发起，它们并不总是自动遵守仅对浏览器生效的系统代理开关。解决最彻底的办法是在桌面端代理软件中开启 TUN 模式接管全局网卡流量，或在 Cursor 内部设置 <code>http.proxy</code> 并关闭 HTTP/2 回退测试。</p>
+          </article><article class="faq-item">
+            <h3>Cursor 里内置的 Network Diagnostics 检测工具提示 HTTP/2 失败怎么办？</h3>
+            <p>先确认所选机场节点的延迟稳定度正常，随后打开 Cursor 设置搜索 <code>disableHttp2</code> 并勾选启用「Disable HTTP/2」，强制让客户端回退使用兼容性更广泛的 HTTP/1.1 通信。这项调整对绝大多数因为中间链路或协议头处理引发的偶发卡死非常有效。</p>
+          </article><article class="faq-item">
+            <h3>开启 TUN 模式让 Cursor 全程走代理，会不会导致我本地调试的 127.0.0.1 服务打不开？</h3>
+            <p>只要您使用的客户端配置了正常的标准分流规则（默认把 <code>127.0.0.0/8</code>、<code>::1</code> 及局域网私网段排在最顶端直连），所有本地调试端口、数据库和 Docker 容器都会直接本地走回环而不经代理，完全不影响全栈本地开发。</p>
+          </article><article class="faq-item">
+            <h3>我在 WSL2 或者用 Cursor Remote-SSH 连着远程 Linux 服务器写代码，代理要配在哪里？</h3>
+            <p>这取决于请求是由谁发出的。如果使用的是位于远端 Linux 机器上的语言扩展及代码索引上传，当远端服务器自身无法直连海外 AI 接口时，需要给远程服务器终端也配置合规代理转发，或对本地 Windows 11 的 WSL2 启用镜像网络模式自动共享宿主 TUN。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#cursor-positioning-workflow">一、Cursor 编辑器产品定位、核心功能与全栈开发场景</a></li><li><a class="toc-link" href="#cursor-onboarding-ide-steps">二、Cursor 账户初始化、工作区界面构成及联网接管实操步骤</a></li><li><a class="toc-link" href="#cursor-tiers-os-compatibility">三、Cursor 免费与付费计划边界及四大桌面系统运行兼容对比</a></li><li><a class="toc-link" href="#cursor-network-limits-http2">四、破解 HTTP/2 报错与连接超时：网络限制、使用注意事项与专线建议</a></li><li><a class="toc-link" href="#cursor-vs-copilot">五、AI 编程工具横向比较：Cursor 与 GitHub Copilot 选型决策</a></li><li><a class="toc-link" href="#ai-related-reading">相关文章与专题推荐</a></li><li><a class="toc-link" href="#faq-section">常见问题与边界说明</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/ai-services-ip-purity-and-region-unlock/">D-12 · 出口 IP 归属与纯净度排查：面向 ChatGPT、Claude 与 Gemini 的风控解析与工具联动</a><span>AI 与应用场景 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/tun-mode-vs-system-proxy-architecture/">D-10 · 如何选择跨平台客户端与工作模式？TUN虚拟网卡接管与系统HTTP代理深度对比及应用场景</a><span>客户端与路由 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/ai/category/coding/">分类专栏：AI编程工具</a><span>查看同场景分类特征与教程列表</span></li><li class="rail-link-item"><a href="/lab/ai-tools/">AI 工具导航中心（8分类·12款）</a><span>浏览全部 AI 工具联网教程</span></li><li class="rail-link-item"><a href="/ai/github-copilot/">GitHub Copilot 深度指南</a><span>AI编程工具</span></li><li class="rail-link-item"><a href="/clients/">一级客户端教程中心</a><span>桌面 TUN 模式与移动端按需连接配置</span></li><li class="rail-link-item"><a href="/tools/scamalytics/">Scamalytics IP 风险检测</a><span>排查出口IP欺诈分值与封控风险</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

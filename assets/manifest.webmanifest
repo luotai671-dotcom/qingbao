@@ -1,0 +1,16 @@
+{
+  "name": "机场情报观察站",
+  "short_name": "机场情报站",
+  "description": "独立网络架构观察、23家服务商透明档案与跨境连接技术资料库",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F1EB",
+  "theme_color": "#1F2124",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

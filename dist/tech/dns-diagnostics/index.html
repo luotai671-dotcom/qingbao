@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DNS解析防泄漏与Fake-IP/Redir-Host诊断指南 | 机场情报观察站</title>
+  <meta name="description" content="详解跨境网络环境下DNS污染与泄漏的成因，全面比较Fake-IP与Redir-Host工作逻辑、fake-ip-filter放行列表及常见浏览器DNS报错修复。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/tech/dns-diagnostics/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="DNS解析防泄漏与Fake-IP/Redir-Host诊断指南 | 机场情报观察站">
+  <meta property="og:description" content="详解跨境网络环境下DNS污染与泄漏的成因，全面比较Fake-IP与Redir-Host工作逻辑、fake-ip-filter放行列表及常见浏览器DNS报错修复。">
+  <meta property="og:url" content="https://jichangqingbao.click/tech/dns-diagnostics/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — DNS解析防泄漏与Fake-IP/Redir-Host诊断指南 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DNS解析防泄漏与Fake-IP/Redir-Host诊断指南 | 机场情报观察站">
+  <meta name="twitter:description" content="详解跨境网络环境下DNS污染与泄漏的成因，全面比较Fake-IP与Redir-Host工作逻辑、fake-ip-filter放行列表及常见浏览器DNS报错修复。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"DNS解析与防泄漏完全指南：污染链路原理、Fake-IP/Redir-Host取舍与DoH协同","description":"详解跨境网络环境下DNS污染与泄漏的成因，全面比较Fake-IP与Redir-Host工作逻辑、fake-ip-filter放行列表及常见浏览器DNS报错修复。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/tech/dns-diagnostics/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"DNS与路由诊断","item":"https://jichangqingbao.click/tech/dns-diagnostics/"},{"@type":"ListItem","position":3,"name":"DNS解析与防泄漏完全指南：污染链路原理、Fake-IP/Redir-Host取舍与DoH协同","item":"https://jichangqingbao.click/tech/dns-diagnostics/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在配置中同时启用了 Fake-IP，是不是就不需要配置 `nameserver-policy` 分流策略了？","acceptedAnswer":{"@type":"Answer","text":"依然需要配置。因为 Fake-IP 主要管的是需要代理或规则判断的域名，对于确定走 DIRECT 直连的国内大厂域名（或列入 fake-ip-filter 放行的域名），内核依然需要通过 nameserver-policy 交由快速稳定的境内 DNS 服务器解析出真实的最近 CDN 地址，否则国内视频和下载站速度会变慢。"}},{"@type":"Question","name":"如果我的网络环境同时支持 IPv6，开启代理后会不会从 IPv6 DNS 泄漏？","acceptedAnswer":{"@type":"Answer","text":"非常有可能。很多家庭宽带已默认分配了 IPv6 地址与运营商 IPv6 DNS。如果客户端没有接管 IPv6 DNS 查询，或者在配置里未按需合理处理 AAAA 记录，浏览器可能会悄悄通过本地 IPv6 网关发出解析请求。可在配置中关闭未适配节点段的 IPv6 解析或结合 IPv6-Test 检测。"}},{"@type":"Question","name":"为什么在路由器或系统上看到大量的 `198.18.0.x` 请求，这会影响正常局域网设备吗？","acceptedAnswer":{"@type":"Answer","text":"不会影响正常局域网。198.18.0.0/15 是互联网标准留作网间基准测试的私有保留空间，在公网上不存在冲突。只要把真实局域网后缀（如 .local、.lan、.home.arpa）放进 fake-ip-filter 豁免列表，局域网设备间的互访（如 NAS、打印机、AirDrop）就完全不受影响。"}},{"@type":"Question","name":"关闭代理软件后重新打开网页还是显示“无法解析服务器的 DNS 地址”，最快怎么恢复？","acceptedAnswer":{"@type":"Answer","text":"首先检查操作系统的代理设置开关是否已干净关闭；其次重启一下当前正在使用的浏览器标签页并清理系统 DNS 缓存（Windows 用 ipconfig /flushdns，macOS 用 sudo killall -HUP mDNSResponder），就能清掉残留的虚拟 IP 映射。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/tech/dns-diagnostics/" aria-current="page">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/tech/dns-diagnostics/">DNS与路由诊断</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">T-07</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">T-07 // DNS与路由诊断</span>
+          <h1 class="page-title">DNS解析与防泄漏完全指南：污染链路原理、Fake-IP/Redir-Host取舍与DoH协同</h1>
+          <p class="page-lead">深入追踪代理环境下的每一跳 DNS 查询去向，彻底对比 Fake-IP 与 Redir-Host 的性能及兼容差异，并提供防止本地 UDP 53 泄漏的完整检测方案。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：网络传输与协议工程档案</span>
+            <span>最近更新：2026-12-18</span>
+            <span>阅读时长：7 分钟</span>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="dns-leak-mechanism">
+        <div class="section-head"><h2>一、域名解析决定路由起点：什么是 DNS 污染与 DNS 泄漏</h2></div>
+        <p>当你在浏览器地址栏敲入一个境外网站域名并按下回车时，操作系统在发起任何 TCP 或 UDP 连接之前，必须首先完成“域名到 IP 地址”的翻译。如果本地系统把这条查询直接通过未加密的传统 UDP 53 端口发向家庭宽带路由器或本地运营商默认 DNS，就会立即暴露在两种常见障碍之下：其一是返回遭到人为干扰的错误地址（DNS 污染），导致即便随后连上了高速专线节点，目标地址本身也是错的，结果依然无法打开页面；其二是即便最终页面勉强加载，但你的境外域名浏览意图已经明文记录在本地上游 DNS 服务器日志中，且错误解析出远距离节点，这种现象就称为 <strong>DNS 泄漏（DNS Leak）</strong>。</p><p>因此，现代代理客户端（如 Mihomo、sing-box 与 Shadowrocket）均在本地内置了透明接管 DNS 引擎，采用“内外分离解析”策略：国内直连域名（<code>Geosite:CN</code>）交由境内高速加密 DNS（DoH / DoT）解析，确保淘宝、微信及国内网盘精准命中本省最近的 CDN 边缘机房；而所有需要代理的海外域名，则通过加密隧道交由境外远程节点或海外可信加密上游完成解析，彻底封堵本地泄漏通道。</p><p>一旦理解了“本地先查域名再决定路由”这条基本法则，就很容易明白为什么仅仅买了一条贵机场却忽视 DNS 配置，依然会出现打不开网页、加载半天转圈或者国内主流视频网站突然卡顿的矛盾现象——问题往往出在解析结果本身被污染或误导去了跨洲节点。日常养成结合客户端日志观察解析去向的习惯，比盲目更换节点更有治本效果。无论是桌面端浏览器还是移动端 App，只要把本地和远程 DNS 职责拆解清楚，整条代理链路的打开首包体感就能产生质的飞跃。</p><p>在多设备家庭环境中，更建议把路由器 DHCP 与客户端内置 DNS 分开管理，确保每一台终端上的加密解析链路都有明确归宿，不出现同一域名在不同应用之间来回漂移的情况。定期清理一次无效 DNS 缓存也能加快新策略生效速度。</p><p>对于浏览器自身自带的“安全 DNS（DoH）”开关，新手经常将其与代理软件的内置 DNS 混用而引发双层解析冲突。若桌面或手机已由支持 Fake-IP 或 Redir-Host 的代理内核接管全局分流，一般应关闭浏览器独立的第三方 DoH 或将其设为跟随系统，确保所有分流判断出自同一张规则引擎表。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="fakeip-vs-redir-host">
+        <div class="section-head"><h2>二、Fake-IP 与 Redir-Host 双模式深度对比及适用边界</h2></div>
+        <p>在核心配置面板的 <code>dns.enhanced-mode</code> 选项中，最常让人犹豫的是应该选 <code>fake-ip</code> 还是 <code>redir-host</code>。两者在连接建立时机、规则匹配效率及软件兼容度上存在根本差异。对于绝大多数网页浏览、AI 平台与视频消费场景，<code>fake-ip</code> 的极速响应和彻底防泄漏更具优势；而若运行了特殊企业内网 VPN 或依赖真实目标 IP 的联机程序，则建议按需切回 <code>redir-host</code> 或善用过滤清单：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>比较项目</th><th>Fake-IP 模式（推荐日常默认）</th><th>Redir-Host 模式（传统兼容模式）</th></tr></thead><tbody><tr><td>返回给本机的 IP</td><td>立刻下发虚拟保留网段（<code>198.18.0.0/15</code>）映射记录</td><td>必须等待真实 DNS 查询结果返回真实公网 IP</td></tr><tr><td>首包延迟耗时</td><td>极快，跳过本地等待远端解析的 RTT 往返耗时</td><td>较慢，遇到海外冷门域名需额外等待一次 DNS 往返</td></tr><tr><td>防泄漏与规则匹配</td><td>内存中保持域名—虚拟IP精准映射，GeoIP 规则零误判</td><td>需结合 <code>no-resolve</code> 谨防提前触发本地解析泄漏</td></tr><tr><td>常见应用兼容边界</td><td>部分网游反作弊、内网专网客户端或依赖真实 IP 软件可能不适</td><td>兼容性接近原生网络环境，几乎无虚拟 IP 段冲突</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="leak-testing-and-fixes">
+        <div class="section-head"><h2>三、四步检测 DNS 泄漏与消除浏览器/系统缓存残余故障</h2></div>
+        <p>配置完毕后，不要凭感觉认为万事大吉。打开本站推荐的 <a href="/tools/dnsleaktest/">DNSLeakTest</a> 与 <a href="/tools/browserleaks/">BrowserLeaks</a> 执行“Extended Test（扩展多轮随机子域探测）”，如果结果清单里在访问境外域名时依然跳出了本地电信、联通或移动的运营商 DNS IP，切记先不要急着更换订阅，而应顺着“浏览器安全 DNS -&gt; 系统私人 DNS -&gt; 客户端覆写参数 -&gt; 路由器网关劫持”这条顺序按以下四步排查并根治：</p>
+        <ul><li>步骤 1：检查浏览器的内置“安全 DNS（DoH）”开关。Chrome、Edge 与 Firefox 近年默认开启了独立的浏览器级 DoH 查询，部分情况下它会绕过系统代理直接走 443 直连解析；使用客户端规则分流时，建议关闭浏览器内置安全 DNS，统一交由代理内核管理。</li><li>步骤 2：核查 Android “私人 DNS”或路由器 DHCP 下发冲突。安卓系统设置的 DoT（853 端口）常导致代理软件规则判断错位，日常挂载代理期间将其调为“自动/关闭”即可。</li><li>步骤 3：善用 <code>fake-ip-filter</code> 白名单列表。在 Fake-IP 模式下，务必把本地路由器域名（<code>*.lan</code>、<code>*.local</code>）、NTP 对时服务器、微软连接检测域名以及部分特殊联机游戏与公司内网后缀加入过滤放行列表，避免它们拿到 <code>198.18.x.x</code> 假地址无法通讯。</li><li>步骤 4：清理关闭客户端后的 NXDOMAIN 缓存残余。若退出软件后突然全部网页打不开，说明操作系统还死记着上次分配的 <code>198.18.x.x</code> 虚拟地址，在 Windows 终端执行 <code>ipconfig /flushdns</code> 或重启浏览器即可秒恢复。对于开启了路由级网关的家庭用户，也建议同时在路由面板核对是否关闭了上游宽带强制劫持 53 端口选项，防止客户端发往外部端口的常规解析请求被强行改写。平时也可定期访问检测页面对比更新后的客户端配置是否存在回归泄漏，确保长期隐私边界不松懈，并把经过验证的分流解析规则备份为可随时恢复的模板档案。</li></ul>
+        
+        
+        
+      </section>
+        
+        <section class="section-block" id="tech-related-cluster">
+      <div class="section-head">
+        <h2>关联技术专题与上下游知识延伸</h2>
+        <span class="section-sub">RELATED TECH ARTICLES</span>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="/tech/webrtc-detection/">
+              <strong>WebRTC检测与防泄漏实务：浏览器实时通信为什么会暴露本地与真实出口IP？</strong>
+              <span>解释浏览器 WebRTC STUN/ICE 穿透机制如何在开启系统代理后依然旁路泄露本机真实内网或公网 IP，给出跨浏览器安全验证与客户端 TUN 封堵办法。</span>
+            </a><a class="hub-card" href="/tech/latency-packet-loss-routing/">
+              <strong>延迟、丢包与路由分析实战：看懂RTT抖动、BGP回程跳数与真实吞吐瓶颈</strong>
+              <span>打破“只看静态 Ping 值高低选节点”的初级误区，深入讲解往返时延（RTT）、延迟方差（Jitter）、TCP丢包退避与跨境路由追踪（Traceroute）的解读方法。</span>
+            </a><a class="hub-card" href="/iepl-iplc-guide/">
+              <strong>IEPL与IPLC线路技术专题：二层专线与点对点电路原理及选型对照</strong>
+              <span>系统对比 IEPL 与 IPLC 的二层传输机制、价格分布与三段式验证法。</span>
+            </a><a class="hub-card" href="/tech/vless-reality/">
+              <strong>VLESS与Reality技术：全平台协议支持矩阵与现代客户端指南</strong>
+              <span>梳理 23 家统一支持的 VLESS 与 Reality 协议栈和兼容客户端。</span>
+            </a>
+      </div>
+    </section>
+        
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>在配置中同时启用了 Fake-IP，是不是就不需要配置 `nameserver-policy` 分流策略了？</h3>
+            <p>依然需要配置。因为 Fake-IP 主要管的是需要代理或规则判断的域名，对于确定走 <code>DIRECT</code> 直连的国内大厂域名（或列入 <code>fake-ip-filter</code> 放行的域名），内核依然需要通过 <code>nameserver-policy</code> 交由快速稳定的境内 DNS 服务器解析出真实的最近 CDN 地址，否则国内视频和下载站速度会变慢。</p>
+          </article><article class="faq-item">
+            <h3>如果我的网络环境同时支持 IPv6，开启代理后会不会从 IPv6 DNS 泄漏？</h3>
+            <p>非常有可能。很多家庭宽带已默认分配了 IPv6 地址与运营商 IPv6 DNS。如果客户端没有接管 IPv6 DNS 查询，或者在配置里未按需合理处理 AAAA 记录，浏览器可能会悄悄通过本地 IPv6 网关发出解析请求。可在配置中关闭未适配节点段的 IPv6 解析或结合 <a href="/tools/ipv6-test/">IPv6-Test</a> 检测。</p>
+          </article><article class="faq-item">
+            <h3>为什么在路由器或系统上看到大量的 `198.18.0.x` 请求，这会影响正常局域网设备吗？</h3>
+            <p>不会影响正常局域网。<code>198.18.0.0/15</code> 是互联网标准留作网间基准测试的私有保留空间，在公网上不存在冲突。只要把真实局域网后缀（如 <code>.local</code>、<code>.lan</code>、<code>.home.arpa</code>）放进 <code>fake-ip-filter</code> 豁免列表，局域网设备间的互访（如 NAS、打印机、AirDrop）就完全不受影响。</p>
+          </article><article class="faq-item">
+            <h3>关闭代理软件后重新打开网页还是显示“无法解析服务器的 DNS 地址”，最快怎么恢复？</h3>
+            <p>首先检查操作系统的代理设置开关是否已干净关闭；其次重启一下当前正在使用的浏览器标签页并清理系统 DNS 缓存（Windows 用 <code>ipconfig /flushdns</code>，macOS 用 <code>sudo killall -HUP mDNSResponder</code>），就能清掉残留的虚拟 IP 映射。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#dns-leak-mechanism">一、域名解析决定路由起点：什么是 DNS 污染与 DNS 泄漏</a></li><li><a class="toc-link" href="#fakeip-vs-redir-host">二、Fake-IP 与 Redir-Host 双模式深度对比及适用边界</a></li><li><a class="toc-link" href="#leak-testing-and-fixes">三、四步检测 DNS 泄漏与消除浏览器/系统缓存残余故障</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/webrtc-detection/">T-08 · WebRTC检测与防泄漏实务：浏览器实时通信为什么会暴露本地与真实出口IP？</a><span>DNS与路由诊断 · 7 分钟</span></li><li class="rail-link-item"><a href="/tech/latency-packet-loss-routing/">T-10 · 延迟、丢包与路由分析实战：看懂RTT抖动、BGP回程跳数与真实吞吐瓶颈</a><span>DNS与路由诊断 · 7 分钟</span></li><li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/iepl-vs-iplc/">IEPL与IPLC差异对比</a><span>两类专线成本与负载边界对比</span></li><li class="rail-link-item"><a href="/tech/vless-reality/">VLESS与Reality专题</a><span>现代协议栈与兼容性清单</span></li><li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室</a><span>使用延迟、路由与防泄漏工具</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/go/:id",
+      "destination": "/api/go/:id"
+    },
+    {
+      "source": "/go/:id/",
+      "destination": "/api/go/:id"
+    }
+  ]
+}

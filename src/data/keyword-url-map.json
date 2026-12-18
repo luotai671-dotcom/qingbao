@@ -1,0 +1,18 @@
+{
+  "updatedAt": "2026-12-18",
+  "domain": "https://jichangqingbao.click",
+  "pillarMapping": [
+    { "keyword": "机场推荐", "url": "/airport-recommendation/", "id": "P-01", "intent": "综合选型、五维判断与机场推荐指南" },
+    { "keyword": "2027机场推荐", "url": "/2027-airport-recommendation/", "id": "P-02", "intent": "面向2027年的前瞻选型、套餐与线路评估" },
+    { "keyword": "机场排行榜", "url": "/airport-ranking/", "id": "P-03", "intent": "23家服务商透明维度综合排行与品牌对照" },
+    { "keyword": "机场评测", "url": "/airport-reviews/", "id": "P-04", "intent": "23家机场品牌评测大全与套餐分析总入口" },
+    { "keyword": "机场价格对比", "url": "/airport-price-comparison/", "id": "P-05", "intent": "8元至30元起步价对比、性价比与套餐推荐" },
+    { "keyword": "免费机场", "url": "/free-airport-guide/", "id": "P-06", "intent": "免费梯子限制、隐私安全与付费升级建议" },
+    { "keyword": "一元机场", "url": "/one-yuan-airport/", "id": "P-07", "intent": "一元机场首购计费、续费成本与流量限制核验" },
+    { "keyword": "一分机场", "url": "/one-fen-airport/", "id": "P-08", "intent": "一分机场超低价促销规则与条款真实性自查" },
+    { "keyword": "便宜机场", "url": "/cheap-airport/", "id": "P-09", "intent": "便宜机场与专线关系、付费周期与性价比模型" },
+    { "keyword": "机场购买指南", "url": "/airport-buying-guide/", "id": "P-10", "intent": "从预算设定到优惠码核对及购后实测全流程" },
+    { "keyword": "IEPL与IPLC线路技术", "url": "/iepl-iplc-guide/", "id": "P-11", "intent": "IEPL与IPLC原理、延迟稳定性与协议协同" },
+    { "keyword": "机场常见问题", "url": "/airport-faq/", "id": "P-12", "intent": "选型、专线、VLESS协议、优惠码与排障百科" }
+  ]
+}

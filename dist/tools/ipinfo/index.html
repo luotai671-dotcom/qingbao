@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPinfo.io 使用教程：检查机场出口IP归属与ASN性质 | 机场情报观察站</title>
+  <meta name="description" content="详细讲解如何使用 IPinfo.io 检测当前代理节点出口 IP 的真实所在国家城市、ASN 运营商编号及机房/ISP 属性，排查跨区与 AI 限制问题。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/tools/ipinfo/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="IPinfo.io 使用教程：检查机场出口IP归属与ASN性质 | 机场情报观察站">
+  <meta property="og:description" content="详细讲解如何使用 IPinfo.io 检测当前代理节点出口 IP 的真实所在国家城市、ASN 运营商编号及机房/ISP 属性，排查跨区与 AI 限制问题。">
+  <meta property="og:url" content="https://jichangqingbao.click/tools/ipinfo/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — IPinfo.io 使用教程：检查机场出口IP归属与ASN性质 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="IPinfo.io 使用教程：检查机场出口IP归属与ASN性质 | 机场情报观察站">
+  <meta name="twitter:description" content="详细讲解如何使用 IPinfo.io 检测当前代理节点出口 IP 的真实所在国家城市、ASN 运营商编号及机房/ISP 属性，排查跨区与 AI 限制问题。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"IPinfo.io 使用教程与结果分析","description":"详细讲解如何使用 IPinfo.io 检测当前代理节点出口 IP 的真实所在国家城市、ASN 运营商编号及机房/ISP 属性，排查跨区与 AI 限制问题。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/tools/ipinfo/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"网络工具实验室","item":"https://jichangqingbao.click/lab/network-tools/"},{"@type":"ListItem","position":3,"name":"IPinfo.io","item":"https://jichangqingbao.click/tools/ipinfo/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我在节点列表选了香港，在 IPinfo.io 上查出来却是英国或美国组织？","acceptedAnswer":{"@type":"Answer","text":"这通常说明该落地服务器使用了“广播 IP（Anycast 或跨区宣告 IP段）”——物理机房确实在香港，但服务商租用的 IP 段原注册地在欧美并在 WHOIS 中尚未彻底迁移。部分严格依据数据库归属判断区域的流媒体或 AI 网站可能会误判你的所在地。"}},{"@type":"Question","name":"IPinfo 显示 `hosting`（机房 IP）是不是就说明这个机场节点质量不好？","acceptedAnswer":{"@type":"Answer","text":"绝对不是。市面上绝大部分高速稳定的跨境落地节点本身都架设在专业数据中心机房内（如 Equinix、DigitalOcean、AWS、Vultr 等），因此显示 hosting 属于正常常态。只有当你的核心需求是极度严苛的住宅 IP 注册或特定风控解锁时，才需要进一步结合高纯净度测试。"}},{"@type":"Question","name":"用 `curl ipinfo.io` 查出来的 IP 和浏览器打开网页显示的不一样怎么回事？","acceptedAnswer":{"@type":"Answer","text":"很可能是因为你的桌面端只开了“系统代理”而没有开“TUN 模式”，导致终端 curl 命令直接走了国内物理网卡直连，返回了你家里宽带的真实国内 IP；而浏览器走代理返回了节点 IP。开启 TUN 模式即可统一。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link is-active" href="/lab/network-tools/" aria-current="page">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/lab/network-tools/">网络工具实验室</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">IPinfo.io</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">TOOL GUIDE // IP归属与ASN查询</span>
+          <h1 class="page-title">IPinfo.io — 原理讲解、实操步骤与结果分析教程</h1>
+          <p class="page-lead">全球权威 IP 地理定位、自治系统编号（ASN）、运营商归属及机房/住宅属性（Hosting/ISP）查询工具。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：官方工具规范与观察站实操流程</span>
+            <span>最近更新：2026-12-18</span>
+            <span>工具分类：IP归属与ASN查询</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="https://ipinfo.io/" target="_blank" rel="noopener noreferrer">访问官方网站入口</a>
+            <a class="btn btn-outline" href="/lab/network-tools/">返回工具实验室全集</a>
+          </div>
+        </header>
+
+        <section class="section-block article-prose" id="tool-intro">
+          <div class="section-head"><h2>一、IPinfo.io 工具定位与识别“名不副实”节点的核心价值</h2></div>
+          <p>IPinfo.io 是网络工程师与跨境服务评估中最常用的 IP 情报查询平台之一。通过一次极简的网页访问或命令行 <code>curl</code> 请求，它能即时返回当前出口公网 IPv4/IPv6 地址、所属国家与城市坐标、自治系统编号（ASN）、注册组织名称（Org）以及网络类型标签（如 ISP 家庭宽带、Hosting 数据中心机房或 Business 商业线路）。</p><p>在日常使用机场服务时，客户端列表里写的“日本节点”或“美国节点”往往只是运营方基于服务器物理位置或中转标签自行命名的备注，并不一定完全等同于目标海外网站数据库眼里的归属国家。借助 IPinfo.io 我们可以客观核对最终落地机房究竟位于哪家上游云厂商、是否为跨区租赁的广播漂移 IP，以及该 IP 所属网络的真实属性分类。</p><p>无论是购后验证 <a href="/dossier/ai-services-ip-purity-and-region-unlock/">D-12 AI 平台区域限制排查</a>，还是排查为什么某些视频站点提示区域不符，以 IPinfo.io 建立“第一手出口画像”都是不可跳过的基础动作。</p>
+        </section>
+
+        <section class="section-block article-prose" id="tool-principle">
+          <div class="section-head"><h2>二、WHOIS、BGP 路由与延迟三角定位的底层核查原理</h2></div>
+          <p>IPinfo.io 底层综合了全球五大区域互联网注册机构（ARIN、RIPE NCC、APNIC、LACNIC、AFRINIC）的 WHOIS 分配记录、实时全球 BGP 路由表通告（BGP Announcements）、Anycast 任播拓扑探测以及遍布各大洲的延迟三角主动测绘数据库（Probe Network）。</p><p>当你的代理流量离开境外落地服务器访问 <code>ipinfo.io</code> 时，平台首先提取请求源端公网 IP 并匹配其所属 BGP 前缀与 ASN 机构属性，同时用实测 RTT 三角定位交叉校验服务器物理所在地与注册信息是否重合，从而判断该 IP 段属于传统数据中心托管机房（Hosting）还是面向本地宽带用户的接入商（ISP）。</p><p>正是依靠这套多源交叉机制，IPinfo.io 能够敏锐揭露出“物理机房虽然设在新加坡，但租用的廉价 IPv4 地址段注册地仍在欧洲或北美且定位尚未完全同步”的跨区广播现象，帮助用户理解为何个别节点会出现“速度明明很快、网站却死活认错地区”的异常现象。</p><p>此外，IPinfo.io 在商业版本与开源汇总层还持续跟踪云厂商弹性 IP 回收、移动蜂窝基站网关段以及大型 CDN 任播节点特征。对于同时需要确认“当前出口究竟是不是典型 Cloudflare/AWS 高并发大云机房”的跨境开发者而言，观察返回报文中的 <code>company</code> 与 <code>carrier</code> 衍生字段，往往能一眼看清服务商背后租用的是标准大众公有云还是地方托管商。</p>
+        </section>
+
+        <section class="section-block article-prose" id="tool-steps">
+          <div class="section-head"><h2>三、浏览器与终端命令行双轨实操校验步骤</h2></div>
+          <ol class="step-list">
+            <li>第一步：在电脑或手机代理客户端中选择待检验的节点（例如某个日本、新加坡或美国节点），确认运行于规则分流模式（Rule）下且节点可正常连通。</li><li>第二步：确保 <code>ipinfo.io</code> 域名命中代理规则而非直连；如果不确定分流规则是否包含该域名，可临时将当前测试域加入代理策略组观察前后返回的 IP 变化。</li><li>第三步：用桌面或手机浏览器无痕窗口访问 <code>https://ipinfo.io/</code> 查看可视化汇总卡片；若已按 <a href="/clients/windows/">Windows客户端手册</a> 或 <a href="/clients/macos/">macOS客户端手册</a> 开启 TUN 模式，更可直接在终端运行 <code>curl -s https://ipinfo.io/json</code> 获取干净无广告干扰的 JSON 结构化文本。</li><li>第四步：需要对比不同节点或排查脚本端差异时，连续切换两三个候选地区节点分别复测一次，重点抄录返回结果中的 <code>ip</code>、<code>city</code>、<code>region</code>、<code>country</code>、<code>org</code>（即 AS 编号与组织名）以及 <code>privacy</code> / <code>asn.type</code> 属性字段。</li><li>第五步：把记录下来的出口公网 IP 顺手代入 <a href="/tools/scamalytics/">Scamalytics</a> 与 <a href="/tools/bgphe/">BGPHE.NET</a> 做进一步声誉分值及上游链路拓扑复核。</li>
+          </ol>
+        </section>
+
+        <section class="section-block article-prose" id="tool-results">
+          <div class="section-head"><h2>四、IPinfo.io 返回字段解读与 ASN 属性评估矩阵</h2></div>
+          <p>解读 IPinfo.io 返回结果时，切忌只看 <code>country</code>（两位国家代码）就草率下结论，应当结合 <code>org</code>（ASN 归属组织）、<code>timezone</code>（对应时区）以及 <code>asn.type</code> 网络分类综合交叉判断，以下对照表归纳了最实用的评估边界：</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>关键返回字段</th><th>典型输出示例</th><th>工程解读与选型参考</th></tr></thead>
+              <tbody>
+                <tr><td><code>country</code> / <code>city</code></td><td>JP / Tokyo 或 US / Los Angeles</td><td>确认实际落地地理位置是否与客户端节点标签一致，排查跨洲广播漂移</td></tr><tr><td><code>org</code> (ASN)</td><td>AS16509 Amazon / AS13335 Cloudflare / 地方 ISP</td><td>识别落地机房上游是常见公共大云（高共享风控区）还是冷门托管商/ISP</td></tr><tr><td><code>type: hosting</code></td><td>数据中心托管属性</td><td>常规机房 IP，查阅资料稳定但流媒体与高敏 AI 平台较易弹验证码</td></tr><tr><td><code>type: isp</code></td><td>宽带/家宽属性</td><td>接近本地住宅宽带路由，对 AI 与流媒体通常风控更温和（动态指标需实测）</td></tr><tr><td><code>bogon</code> / <code>anycast</code></td><td><code>anycast: true</code> 或多地冲突标签</td><td>标识该地址用于全球任播节点或存在跨区域路由宣告，部分区域强校验站可能误判</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-block article-prose is-mist" id="tool-limits">
+          <div class="section-head"><h2>五、IPinfo 地理库滞后边界、免费额度限制与联动排查建议</h2></div>
+          <ul>
+            <li>IPinfo.io 免费网页版主要反映 IP 的“地理注册定位、物理三角位置与 ASN 组织归属”，它并不直接等价于目标流媒体或 OpenAI/Anthropic 内部实时维护的反欺诈风控名单；有时一个位置完全合规的干净机房 IP 仍可能因同段邻居并发过高而出现人机验证，需配合 <a href="/tools/scamalytics/">Scamalytics</a> 与 <a href="/tools/ping0/">Ping0.cc</a> 交叉验证。</li><li>对于刚发生跨境广播迁移（IP Announcement）或由服务商新近接入的冷门 IP 段，全球第三方地理定位数据库的刷新同步通常存在一至三周的滞后窗口，期间可能出现 IPinfo.io 标注与目标站点实际判定存在短暂偏差的现象。</li><li>在同一台电脑上用浏览器打开显示海外节点、用命令行 <code>curl</code> 却返回家里宽带国内 IP 时，几乎可以断定终端未走代理，而非 IPinfo 网站缓存出错；此时应回到客户端检查 TUN 模式接管状态或环境变量设置。</li><li>若在脚本中高频批量调用 <code>ipinfo.io/json</code> 接口，很快会触发每日免费查询次数上限（HTTP 429 限流），日常手动逐个核验核心主力节点保持适度频率即可，或前往官网申请个人免费 API Token。</li><li>同时还应注意区分“浏览器插件自动读取本地存储缓存”与“真实网络出口变化”：如果你在切换节点后发现页面结果毫无改变，除了排查规则是否漏过域名外，还应打开无痕窗口并强制刷新，排除本地前端缓存带来的视觉误导。</li>
+          </ul>
+        </section>
+
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 3 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>为什么我在节点列表选了香港，在 IPinfo.io 上查出来却是英国或美国组织？</h3>
+            <p>这通常说明该落地服务器使用了“广播 IP（Anycast 或跨区宣告 IP段）”——物理机房确实在香港，但服务商租用的 IP 段原注册地在欧美并在 WHOIS 中尚未彻底迁移。部分严格依据数据库归属判断区域的流媒体或 AI 网站可能会误判你的所在地。</p>
+          </article><article class="faq-item">
+            <h3>IPinfo 显示 `hosting`（机房 IP）是不是就说明这个机场节点质量不好？</h3>
+            <p>绝对不是。市面上绝大部分高速稳定的跨境落地节点本身都架设在专业数据中心机房内（如 Equinix、DigitalOcean、AWS、Vultr 等），因此显示 <code>hosting</code> 属于正常常态。只有当你的核心需求是极度严苛的住宅 IP 注册或特定风控解锁时，才需要进一步结合高纯净度测试。</p>
+          </article><article class="faq-item">
+            <h3>用 `curl ipinfo.io` 查出来的 IP 和浏览器打开网页显示的不一样怎么回事？</h3>
+            <p>很可能是因为你的桌面端只开了“系统代理”而没有开“TUN 模式”，导致终端 <code>curl</code> 命令直接走了国内物理网卡直连，返回了你家里宽带的真实国内 IP；而浏览器走代理返回了节点 IP。开启 TUN 模式即可统一。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#tool-intro">一、IPinfo.io 工具定位与识别“名不副实”节点的核心价值</a></li><li><a class="toc-link" href="#tool-principle">二、WHOIS、BGP 路由与延迟三角定位的底层核查原理</a></li><li><a class="toc-link" href="#tool-steps">三、浏览器与终端命令行双轨实操校验步骤</a></li><li><a class="toc-link" href="#tool-results">四、IPinfo.io 返回字段解读与 ASN 属性评估矩阵</a></li><li><a class="toc-link" href="#tool-limits">五、IPinfo 地理库滞后边界、免费额度限制与联动排查建议</a></li><li><a class="toc-link" href="#faq-section">六、常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/ai-services-ip-purity-and-region-unlock/">D-12 · 出口 IP 归属与纯净度排查：面向 ChatGPT、Claude 与 Gemini 的风控解析与工具联动</a><span>AI 与应用场景 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室总览</a><span>查看全部11款工具与预算模拟器</span></li><li class="rail-link-item"><a href="/tools/scamalytics/">Scamalytics 使用教程</a><span>IP风险与纯净度评分</span></li><li class="rail-link-item"><a href="/tools/bgphe/">BGPHE.NET 使用教程</a><span>ASN互联与上游路由分析</span></li><li class="rail-link-item"><a href="/tools/ping0/">Ping0.cc 使用教程</a><span>综合出口与双ISP属性检测</span></li><li class="rail-link-item"><a href="/tools/browserleaks/">BrowserLeaks 使用教程</a><span>WebRTC与浏览器隐私泄露体检</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

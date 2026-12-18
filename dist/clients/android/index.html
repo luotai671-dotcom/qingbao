@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android 代理客户端全教程（FlClash / CMFA / v2rayNG）：VpnService、分应用与私人DNS | 机场情报观察站</title>
+  <meta name="description" content="Android 手机端完整实操指南：FlClash 与 Clash Meta for Android 选型、官方 APK 校验、VpnService 与国产 ROM 防杀后台、分应用代理、私人 DNS 协调及常见报错表。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/clients/android/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="Android 代理客户端全教程（FlClash / CMFA / v2rayNG）：VpnService、分应用与私人DNS | 机场情报观察站">
+  <meta property="og:description" content="Android 手机端完整实操指南：FlClash 与 Clash Meta for Android 选型、官方 APK 校验、VpnService 与国产 ROM 防杀后台、分应用代理、私人 DNS 协调及常见报错表。">
+  <meta property="og:url" content="https://jichangqingbao.click/clients/android/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — Android 代理客户端全教程（FlClash / CMFA / v2rayNG）：VpnService、分应用与私人DNS | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Android 代理客户端全教程（FlClash / CMFA / v2rayNG）：VpnService、分应用与私人DNS | 机场情报观察站">
+  <meta name="twitter:description" content="Android 手机端完整实操指南：FlClash 与 Clash Meta for Android 选型、官方 APK 校验、VpnService 与国产 ROM 防杀后台、分应用代理、私人 DNS 协调及常见报错表。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Android客户端手册","description":"Android 手机端完整实操指南：FlClash 与 Clash Meta for Android 选型、官方 APK 校验、VpnService 与国产 ROM 防杀后台、分应用代理、私人 DNS 协调及常见报错表。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/clients/android/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangqingbao.click/clients/"},{"@type":"ListItem","position":3,"name":"Android客户端手册","item":"https://jichangqingbao.click/clients/android/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"安卓手机总是熄屏半小时之后代理自己就断开了，顶部钥匙图标也消失了怎么彻底解决？","acceptedAnswer":{"@type":"Answer","text":"这是国产定制 Android 系统（如澎湃、ColorOS、OriginOS）激进的省电查杀机制在作祟。请务必完成三步固定动作：一、在应用详情把电池省电策略改成「无限制/允许完全后台行为」；二、开启该客户端的「自启动」权限；三、在多任务最近应用视图卡片上锁定（加锁）该应用，即可极大提升后台存活率。"}},{"@type":"Question","name":"分应用代理（访问控制）是选择“仅代理已选应用”好，还是“仅绕过排除已选应用”好？","acceptedAnswer":{"@type":"Answer","text":"绝大多数日常玩家推荐使用 黑名单绕过模式（让全部应用默认经过客户端核心分流，只将国产手机银行、支付宝、微信、高德、美团等高频国内敏感应用勾选绕过直连）。这样一方面以后新装海外工具与游戏无需每次手动再去勾一遍，另一方面也让核心金融软件完全绕开虚拟网卡环境最省心安全。"}},{"@type":"Question","name":"为什么把系统设置里的“私人 DNS”打开填了公共地址之后，开启代理反而海外网站全都打不开了？","acceptedAnswer":{"@type":"Answer","text":"因为 Android 系统的原生 Private DNS（DoT）运行优先级往往绕过常规客户端内置的 Fake-IP 解析或规则分流拦截器，导致系统自己先拿着海外受限解析器发包失败，或者与客户端内部 DNS 产生环路死锁。正常使用代理工具时，把手机系统“私人 DNS”设回关闭是最稳妥的做法。"}},{"@type":"Question","name":"用手机热点把网络分享给笔记本电脑时，电脑端能直接享受到手机开着的代理通道吗？","acceptedAnswer":{"@type":"Answer","text":"默认情况下不行。由于 Android 系统的底层网络安全架构隔离，手机通过热点分享出去的局域网流量不会自动进入手机本机运行着的 VpnService 隧道。建议电脑上直接独立安装对应桌面端客户端，才能获得稳定清晰的全局规则控制体验。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/clients/android/" aria-current="page">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/clients/">客户端教程中心</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Android客户端手册</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">CLIENT MANUAL // ANDROID</span>
+          <h1 class="page-title">Android客户端手册</h1>
+          <p class="page-lead">面向原生 Android 及主流国产定制 ROM（HyperOS / ColorOS / OriginOS / HarmonyOS 兼容环境），拆解 VpnService 原生分应用代理、私人 DNS 冲突治理、5G/Wi-Fi 切换防断流与后台保活设置。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：开源客户端内核文档与六端差异化实操库</span>
+            <span>最近更新：2026-12-18</span>
+            <span>协议底座：23家品牌统一适用 VLESS · 10 分钟</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="/clients/">返回一级客户端教程中心</a>
+            <a class="btn btn-outline" href="/knowledge/troubleshooting/">五步故障排查决策树</a>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="android-selection">
+        <div class="section-head"><h2>一、Android 代理工具选型：告别早已停更的原版 Clash for Android</h2></div>
+        <p>Android 系统凭借开放的 <code>VpnService</code> 系统接口，允许客户端以应用包名为颗粒度实现精准「分应用代理」，这是手机端兼顾国内生活服务与海外研究需求的最大先天优势。然而同样需要注意：<strong>原版 Clash for Android（CFA）早已停更归档，无法处理全部 23 家服务商通用的 VLESS / Reality 协议</strong>。当前 Android 平台应当从以下两类活跃开源工具中挑选：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>对比指标</th><th>FlClash / Clash Meta for Android (CMFA)</th><th>v2rayNG（Xray 核心主力）</th></tr></thead><tbody><tr><td>内核与架构</td><td>内置 Mihomo（Clash Meta）核心，支持多端统一规则配置</td><td>内置原生 Xray-core，安装包轻量，长期维持极高更新频率</td></tr><tr><td>VLESS / Reality 兼容</td><td>完整兼容 23 家品牌 VLESS、XTLS Vision 与 Reality 参数</td><td>原生第一时间跟进 Xray 新特性，对单节点解析极为稳定</td></tr><tr><td>资源消耗与规则集</td><td>支持 <code>.mrs</code> 二进制规则集，内存远低于老版文本正则解析</td><td>默认轻量路由模板即可流畅跑在老旧或中端安卓机型上</td></tr><tr><td>适用偏好人群</td><td>希望与电脑共用同一套精细 Geosite 分流逻辑的用户</td><td>追求极简开机即连、低耗电以及直接导入通用订阅的用户</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="android-install-permissions">
+        <div class="section-head"><h2>二、正版 APK 获取校验与国产定制 ROM 权限保活全流程</h2></div>
+        <p>切勿在第三方搜索引擎或不明微信公众号回复下载所谓“安卓加速破解包”，带有来历不明加壳签名的客户端存在窃取密码甚至劫持移动支付的风险。官方获取及手机系统保活权限必须一步到位设置完整：</p>
+        
+        <ol class="step-list"><li>1. 认准 GitHub / F-Droid 渠道安装：前往官方开源项目 GitHub Releases 页面，主流近五年手机选择 <code>arm64-v8a.apk</code> 安装包（或者通用 <code>universal</code> 包）；若在部分国内定制系统安装时触发“风险应用拦截提示”，先核对官方 SHA256 校验码无误后再按系统引导完成安装验证。</li><li>2. 授予原生 <code>VpnService</code> 网络建立权限：首次拨开连接总开关时，Android 系统会弹出「网络连接请求」提示框，确认授权建立虚拟专网接口（顶部状态栏随后会出现一把小钥匙或 VPN 标志）。</li><li>3. 配置国产 ROM 电池无限制与后台加锁：打开手机「系统设置 → 应用管理 → 找到对应客户端」，在「省电策略 / 耗电管理」中务必切换为 <strong>无限制（允许后台高耗电/完全后台行为）</strong>，并开启「允许自启动/关联启动」；随后回到手机多任务后台界面（上滑悬停），下拉客户端卡片或点三点菜单选择 <strong>锁定（加锁）</strong>，防止息屏十分钟后被内存清理杀掉。</li><li>4. 开启通知权限展示实时状态栏：允许软件发送常驻通知栏信息，既能降低安卓系统优先回收后台进程的概率，也能随时下拉快捷断开重连。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="android-startup-ui">
+        <div class="section-head"><h2>三、Android 首次启动初始化界面认知与核心开关布局</h2></div>
+        <p>以 FlClash 与 Clash Meta for Android 为例，首次打开主界面时底部或顶部由四个主栏目构成：「仪表盘（Dashboard，控制开关总闸与查看当前流量速度）」「配置（Profiles，管理各家机场订阅链接）」「代理（Proxies，浏览及切换落地地区节点）」与「设置（Settings，管控网络模式、覆写与分应用白名单）」。</p><p>在首次配置尚未导入订阅前，不要先拨开连接按钮。建议先顺手进入「设置 → 网络/路由」查看基础参数：确认开启「绕过局域网地址（Bypass Private Network）」，把「系统接管模式」维持默认 <code>VpnService</code>，并记下若需临时开启局域网共享给其他设备时开关所在的位置。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="android-import-protocol">
+        <div class="section-head"><h2>四、手机端订阅导入、节点测速筛选与 VLESS 参数检查步骤</h2></div>
+        <p>手机屏幕空间紧凑，不适合手动敲一长串复杂网址。推荐通过品牌官网控制面板自带的一键跳转或复制功能安全导入订阅：</p>
+        
+        <ol class="step-list"><li>1. 在手机浏览器登录服务商控制面板：找到订阅中心，点击 <strong>Clash Meta / Mihomo</strong> 一键导入按钮（若无法直接唤起客户端则点「复制订阅链接」；用 v2rayNG 则点复制 V2Ray/通用订阅）。</li><li>2. 在客户端「配置（Profiles）」栏添加订阅：点右上角 <code>+</code> 号选择「URL 导入」，粘贴链接并命名（例如 <code>主用观察</code>），设定自动更新周期建议为 24–72 小时（不要设每几分钟更新以免耗电或触发面板频率限制），保存下载成功后点击选中该配置使其变成活跃配置。</li><li>3. 选择合适节点与锁定策略：回到首页点开连接总开关后切至「代理」栏，确认运行模式设为 <strong>规则（Rule）</strong>，点击右下角闪电测试按钮观察延迟，随后手动选定单一稳健区域节点（尽量避开低阈值自动跳组，防止使用 ChatGPT/Claude 手机 App 时因跳线风控）。</li><li>4. 确认 VLESS 与 Reality 协议生效：打开软件「日志」或在节点卡片详情上确认显示 <code>VLESS</code> 且能够正常输出连接日志并打开目标页面；若发现大量节点显示超时（Timeout），检查手机本地时间是否启用了网络自动校时。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="android-dns-vpnservice">
+        <div class="section-head"><h2>五、Android 高阶协同：系统「私人 DNS（DoT）」治理与分应用隔离策略</h2></div>
+        <p>Android 用户最容易忽视却杀伤力极强的一个隐患，是系统自带的「私人 DNS（Private DNS / DNS-over-TLS）」设置。如果用户以前为了屏蔽广告在手机「设置 → 更多连接设置 → 私人 DNS」填过某家公共加密 DNS（例如各类第三方 DoT 服务器），而同时又开启了代理客户端，Android 系统网络栈会把域名解析绕过或抢在客户端分流规则前送去外部 DoT，轻则导致所有海外站点解析变慢甚至无法加载，重则直接造成 <a href="/tech/dns-diagnostics/">DNS 泄漏</a> 让 AI 工具判定位置异常。因此在正常使用代理期间，强烈推荐将系统设置里的「私人 DNS」调回 <strong>关闭</strong> 或由客户端本身统一调度解析。</p><p>另一个不可替代的 Android 神器是客户端内的「访问控制 / 分应用代理（Access Control）」：前往「设置 → 网络 → 访问控制」，切换至 <strong>黑名单模式（仅排除已勾选应用 / 绕过列表直连）</strong>，顺手把国内手机银行（工行/建行/招行等）、支付宝、云闪付、微信、高德地图、外卖软件及本地运营商营业厅 App 全部打勾绕过。这样不仅大幅降低手机发热与耗电量，更重要的是彻底消除了金融支付 App 误以为您在境外异地操作而弹出安全冻结提示的风险！分流配置内部同时建议保持轻量二进制 <code>.mrs</code>/<code>.srs</code> 规则集维持流畅体验。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="android-troubleshooting">
+        <div class="section-head"><h2>六、Wi-Fi 与 5G 切换断流排障及手机端订阅更新失败处理</h2></div>
+        <p>在移动通勤过程中，手机网络经常要在公司 Wi-Fi、电梯弱信号与室外 5G 之间来回切换，如果出现以下异常可以快速自救：</p>
+        <ul><li>现象 1：走出电梯从 4G/5G 切进家里 Wi-Fi 后，状态栏 VPN 钥匙还在，但网页突然全部转圈打不开——移动底层物理网卡地址发生了变更，客户端原有旧连接池失效。点开通知栏或主开关断开重新点连一次即可刷新接口绑定。</li><li>现象 2：点击「更新订阅」报错超时或无法连接——切记不要在旧节点已经全部失效断网的状态下开着 VPN 开关去点击更新订阅！先手动关闭主连接开关回到纯本地 5G/Wi-Fi 网络点更新；如品牌主面板域名遭本地宽带解析拦截，切换为手机移动流量再试，或先改用另一条尚可连通的备用节点再更新。</li><li>现象 3：某个海外 App 始终无法联网但浏览器里同一网站正常——进入客户端「分应用代理」检查是否误把该海外 App 塞进了绕过直连清单，或者打开客户端全局连接记录查看该 App 请求的域名是否漏出分流规则。</li><li>现象 4：手机开启热点共享网络给旁边平板或笔记本时，连接热点的设备走不上代理——Android 系统原生出于安全限制默认不让热点下游客户端经过本机 <code>VpnService</code>，需确认双方在同一路由器或各自独立安装客户端（高阶共享需求须额外借助局域网 HTTP 代理端口配置）。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="android-error-codes">
+        <div class="section-head"><h2>七、Android 代理客户端高频报错与系统状态对照表</h2></div>
+        <p>排查客户端自带运行日志或系统弹框提示时，可对照下表定位处理：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>报错提示 / 日志特征</th><th>Android 底层成因</th><th>解决步骤</th></tr></thead><tbody><tr><td>VPN 被系统抢占 / 钥匙图标自动消失</td><td>同时启动了另一款加速器、手机安全管家或系统后台强杀回收内存</td><td>彻底卸载或关闭冲突类软件；将主客户端电池优化设为“无限制”并加锁</td></tr><tr><td>EOF / i/o timeout (连接日志高频刷红)</td><td>本机时间不准、当前节点服务器过载掉线或处于电梯弱网切换间隙</td><td>校准手机系统自动时间与时区；切换回同一服务商下的其余备用节点</td></tr><tr><td>SSLHandshakeException / 证书校验失败 (更新订阅)</td><td>服务商面板域名正遭遇中间 DNS 劫持或当前手机系统时间偏差巨大</td><td>先关掉失效 VPN 尝试 5G 流量刷新订阅，并校对手机当前日期年份无误</td></tr><tr><td>DNS lookup failed / 网页提示找不到 IP</td><td>系统内置「私人 DNS」同客户端内置 Fake-IP/Redir-Host 机制打架</td><td>进入手机系统网络设置把“私人 DNS”设为关闭，重新开关一次客户端</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="android-update-security">
+        <div class="section-head"><h2>八、APK 升级维护、完整卸载与移动安全隐私守则</h2></div>
+        <p>升级 Android 客户端同样建议从开源项目官方发布页下载新版对应架构 APK 直接覆盖安装（保留已有订阅配置）；切勿开启非官方渠道第三方软件商店里的“自动替换未知签名更新”，防止被恶意替换掉原版安装包。如要彻底更换客户端准备卸载，先在软件内部关闭总开关停止 <code>VpnService</code> 占用，清理缓存后再于系统应用管理界面卸载，并在系统「设置 → VPN」确认无残留常驻配置项。</p><p>移动端的隐私保护与日常使用特别提醒三项核心底线（详参 <a href="/dossier/android-per-app-proxy-and-private-dns/">D-19 Android 专项指南</a>）：第一，<strong>严禁在任何未知的网页或国内输入法云联想环境下长期把含 Token 的明文订阅网址留存在手机系统剪切板</strong>，粘贴导入完成后及时清除剪切板历史；第二，把所有金融、银行、医保政务软件严格留在分应用直连排除名单中；第三，定期在手机浏览器通过 <a href="/tools/browserleaks/">BrowserLeaks</a> 与 <a href="/tools/ipinfo/">IPinfo.io</a> 核对移动出口一致性，防范高风险污染免费节点暴露设备真实信息。</p>
+        
+        
+        
+        
+      </section>
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>安卓手机总是熄屏半小时之后代理自己就断开了，顶部钥匙图标也消失了怎么彻底解决？</h3>
+            <p>这是国产定制 Android 系统（如澎湃、ColorOS、OriginOS）激进的省电查杀机制在作祟。请务必完成三步固定动作：一、在应用详情把电池省电策略改成「无限制/允许完全后台行为」；二、开启该客户端的「自启动」权限；三、在多任务最近应用视图卡片上锁定（加锁）该应用，即可极大提升后台存活率。</p>
+          </article><article class="faq-item">
+            <h3>分应用代理（访问控制）是选择“仅代理已选应用”好，还是“仅绕过排除已选应用”好？</h3>
+            <p>绝大多数日常玩家推荐使用 <strong>黑名单绕过模式（让全部应用默认经过客户端核心分流，只将国产手机银行、支付宝、微信、高德、美团等高频国内敏感应用勾选绕过直连）</strong>。这样一方面以后新装海外工具与游戏无需每次手动再去勾一遍，另一方面也让核心金融软件完全绕开虚拟网卡环境最省心安全。</p>
+          </article><article class="faq-item">
+            <h3>为什么把系统设置里的“私人 DNS”打开填了公共地址之后，开启代理反而海外网站全都打不开了？</h3>
+            <p>因为 Android 系统的原生 Private DNS（DoT）运行优先级往往绕过常规客户端内置的 Fake-IP 解析或规则分流拦截器，导致系统自己先拿着海外受限解析器发包失败，或者与客户端内部 DNS 产生环路死锁。正常使用代理工具时，把手机系统“私人 DNS”设回关闭是最稳妥的做法。</p>
+          </article><article class="faq-item">
+            <h3>用手机热点把网络分享给笔记本电脑时，电脑端能直接享受到手机开着的代理通道吗？</h3>
+            <p>默认情况下不行。由于 Android 系统的底层网络安全架构隔离，手机通过热点分享出去的局域网流量不会自动进入手机本机运行着的 <code>VpnService</code> 隧道。建议电脑上直接独立安装对应桌面端客户端，才能获得稳定清晰的全局规则控制体验。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#android-selection">一、Android 代理工具选型：告别早已停更的原版 Clash for Android</a></li><li><a class="toc-link" href="#android-install-permissions">二、正版 APK 获取校验与国产定制 ROM 权限保活全流程</a></li><li><a class="toc-link" href="#android-startup-ui">三、Android 首次启动初始化界面认知与核心开关布局</a></li><li><a class="toc-link" href="#android-import-protocol">四、手机端订阅导入、节点测速筛选与 VLESS 参数检查步骤</a></li><li><a class="toc-link" href="#android-dns-vpnservice">五、Android 高阶协同：系统「私人 DNS（DoT）」治理与分应用隔离策略</a></li><li><a class="toc-link" href="#android-troubleshooting">六、Wi-Fi 与 5G 切换断流排障及手机端订阅更新失败处理</a></li><li><a class="toc-link" href="#android-error-codes">七、Android 代理客户端高频报错与系统状态对照表</a></li><li><a class="toc-link" href="#android-update-security">八、APK 升级维护、完整卸载与移动安全隐私守则</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+        <h2 class="rail-title">当前系统相关教程</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/clients/">一级客户端教程中心</a><span>查看全平台六端软件选型与内核支持总览</span></li><li class="rail-link-item"><a href="/clients/ios/">iOS客户端手册</a><span>对比苹果移动端 50MB 内存墙与按需连接</span></li><li class="rail-link-item"><a href="/clients/ipados/">iPadOS客户端手册</a><span>平板大屏分屏办公连接规范</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">本系统推荐客户端</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#android-selection">FlClash / Clash Meta for Android</a><span>基于 Mihomo 核心，完整适配 23 家 VLESS 与规则分流</span></li><li class="rail-link-item"><a href="#android-selection">v2rayNG（Xray 核心轻量首选）</a><span>极简省电，原生支持单节点与 VLESS 参数编辑</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关键配置与协议说明</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#android-install-permissions">VpnService 权限与国产 ROM 后台锁活</a><span>电池无限制、自启动与近期任务加锁设置</span></li><li class="rail-link-item"><a href="#android-dns-vpnservice">分应用代理与系统私人 DNS 协同</a><span>将国内支付/银行 App 严密隔离直连</span></li><li class="rail-link-item"><a href="#android-import-protocol">VLESS/Reality 订阅导入与选线</a><span>手机扫码/剪切板一键导入与协议确认</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+        <h2 class="rail-title">常见故障与错码速查</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#android-error-codes">Android 常见报错与断流速查表</a><span>EOF、VPN 抢占冲突与 SSLHandshakeException</span></li><li class="rail-link-item"><a href="#android-troubleshooting">5G 切换卡死与订阅拉取失败排障</a><span>关闭私人 DNS 与关闭旧开关更新方法</span></li><li class="rail-link-item"><a href="/knowledge/troubleshooting/">全链路网络故障排查树</a><span>区分运营商基站波动与线路质量</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联深度研究文章</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/dossier/android-per-app-proxy-and-private-dns/">D-19 · Android 分应用代理与私人 DNS 协同</a><span>深入解析 Android 定制系统防查杀与支付直连策略</span></li><li class="rail-link-item"><a href="/dossier/split-tunneling-geosite-rules-maintenance/">D-11 · 倍率识别与二进制规则集维护</a><span>启用 .mrs 二进制规则大幅降低手机内存发热</span></li><li class="rail-link-item"><a href="/dossier/subscription-link-security-and-hygiene/">D-08 · 订阅链接安全性与防泄漏日常规范</a><span>避免移动剪切板泄露带 Token 的订阅网址</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联网络技术专题</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/tech/vless-compatibility/">VLESS 与 Reality 全端兼容矩阵</a><span>淘汰停更旧版 Clash for Android 迁移指南</span></li><li class="rail-link-item"><a href="/tech/dns-diagnostics/">DNS 解析与防泄漏完全指南</a><span>理解 Android DoT 与客户端内置解析顺序</span></li><li class="rail-link-item"><a href="/tools/browserleaks/">WebRTC 与移动浏览器泄漏检测</a><span>排查手机浏览器定位或 IPv6 异常露真地址</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Verification Drop-In Directory
+# Place Google (googleXXXXXXXXXXXX.html) or Bing (BingSiteAuth.xml) files here before running `npm run build`.

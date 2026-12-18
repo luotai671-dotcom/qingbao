@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Midjourney 深度使用与联网指南：Web/Discord双端、CDN裂图排查与对比 | 机场情报观察站</title>
+  <meta name="description" content="详解 Midjourney Web 工作台与 Discord 出图功能、账号订阅启用、免费体验政策与商业计划边界、大图裂图 CDN 漏分流排障及多端图像工具对比。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/ai/midjourney/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="Midjourney 深度使用与联网指南：Web/Discord双端、CDN裂图排查与对比 | 机场情报观察站">
+  <meta property="og:description" content="详解 Midjourney Web 工作台与 Discord 出图功能、账号订阅启用、免费体验政策与商业计划边界、大图裂图 CDN 漏分流排障及多端图像工具对比。">
+  <meta property="og:url" content="https://jichangqingbao.click/ai/midjourney/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — Midjourney 深度使用与联网指南：Web/Discord双端、CDN裂图排查与对比 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Midjourney 深度使用与联网指南：Web/Discord双端、CDN裂图排查与对比 | 机场情报观察站">
+  <meta name="twitter:description" content="详解 Midjourney Web 工作台与 Discord 出图功能、账号订阅启用、免费体验政策与商业计划边界、大图裂图 CDN 漏分流排障及多端图像工具对比。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Midjourney 深度使用与联网配置完整指南","description":"详解 Midjourney Web 工作台与 Discord 出图功能、账号订阅启用、免费体验政策与商业计划边界、大图裂图 CDN 漏分流排障及多端图像工具对比。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/ai/midjourney/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"AI工具观察","item":"https://jichangqingbao.click/lab/ai-tools/"},{"@type":"ListItem","position":3,"name":"Midjourney","item":"https://jichangqingbao.click/ai/midjourney/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我在 Midjourney 网页端或 Discord 里发出指令都能响应，生成出的图片却一直转圈裂开？","acceptedAnswer":{"@type":"Answer","text":"这是因为文本命令通道和高清预览图加载服务器处于完全不同的 CDN 域名之下。只要你的代理客户端长期未更新分流规则，或人工自定义分流规则时遗漏了图片媒体 CDN 域名（如 cdn.discordapp.com、media.discordapp.net 等），图片请求就会错走本地直连导致裂图加载超时。更新规则集或在规则模式中核实图片域名归属代理组即可修复。"}},{"@type":"Question","name":"使用桌面版 Discord 运行 Midjourney 总是卡在灰色 Connecting 画面进不去，网页却很正常怎么办？","acceptedAnswer":{"@type":"Answer","text":"桌面版 Discord 基于 Electron 运行且大量调用实时 WebSocket 网关通信，时常忽略普通的系统级 HTTP 网页代理设置。最直接高效的解决办法是在 Clash Verge Rev、v2rayN 或 macOS 客户端中开启 TUN 虚拟网卡模式 接管全机所有底层应用连接。"}},{"@type":"Question","name":"Midjourney 现在还可以免费试用生图吗？必须用国外银行卡订阅吗？","acceptedAnswer":{"@type":"Answer","text":"除了官方偶尔面向特定推广期做出的极短暂限时开放外，Midjourney 目前长期不对未付费账号开放常规免费额度，需按官方订阅层级付费使用（支持主流国际信用卡及官方认可的支付方式）。具体实时各档位价格、快速小时配额及支付途径请直接查看官网订阅页面公示。"}},{"@type":"Question","name":"做视觉设计用 Midjourney 一天到晚抽卡，买 8 元起步的机场流量够用吗？","acceptedAnswer":{"@type":"Answer","text":"取决于出图与浏览频率。虽然一张预览图只有几兆，但如果习惯频繁刷 Explore 大图库、每天进行上百次四宫格生成、反复做高分辨率 Upscale 并下载整套项目参考图，一个月流量消耗完全可能达到几十 GB。入手前务必通过品牌官网入口仔细核查套餐包含的月度 GB 总量与是否按 1x 倍率计费。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/lab/ai-tools/" aria-current="page">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/lab/ai-tools/">AI工具观察</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Midjourney</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">AI GUIDE // AI图片生成</span>
+          <h1 class="page-title">Midjourney — 功能场景、账户操作、付费边界与稳定联网完整指南</h1>
+          <p class="page-lead">在视觉艺术质感与光影审美上保持标杆水准的 AI 出图平台，现已全面支持独立 Web 创作工作台及 Discord 协同频道。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：AI 工具官方功能说明与观察站联网排障档案</span>
+            <span>最近更新：2026-12-18</span>
+            <span>所属分类：<a href="/ai/category/creative/">AI图片生成</a> · 9 分钟</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="https://www.midjourney.com/" target="_blank" rel="noopener noreferrer">访问 Midjourney 官网</a>
+            <a class="btn btn-outline" href="/ai/category/creative/">所属分类：AI图片生成</a>
+            <a class="btn btn-outline" href="/lab/ai-tools/">返回 AI 工具导航中心</a>
+          </div>
+        </header>
+
+        <section class="section-block article-prose" id="midjourney-positioning-craft">
+        <div class="section-head"><h2>一、Midjourney 核心视觉定位、功能矩阵与商业创作场景</h2></div>
+        <p>Midjourney 在生成式视觉艺术领域长期占据独特位置：相比单纯追求字面提示词机械堆砌的模型，它对光影层次、构图张力、胶片质感及艺术风格融合具有极高的审美完成度。经过数个版本迭代，如今创作者已不再必须记忆晦涩的斜杠命令行才能上手——独立上线的 <code>midjourney.com</code> Web 创作面板直接整合了可视化参数滑块、历史图库检索、一键局部重绘（Editor / Vary Region）、角色一致性参考（Character Reference）与风格迁移（Style Reference）全部功能。</p><p>在商业与个人设计工作流中，Midjourney 广泛应用于四大核心环节：第一是品牌视觉概念测试与情绪板搭建，短时间内探索几十种完全不同材质、光照与配色的提案方向；第二是电商产品背景重构与摄影棚级场景布景预览；第三是游戏原画、绘本插图与分镜故事板前期视觉化推进；第四是自媒体排版封面与平面海报的高质感素材直出与二次局部精细修补。</p>
+        <ul><li>双工作流自由切换：既可在直观现代的官网 Web 面板全可视化操作，也能继续在 Discord 群组内保留团队协作沟通记录。</li><li>多维度参考锁控：通过上传参考图像控制人物面部特征、画面构图结构或纯粹提取色彩笔触风格。</li><li>非破坏性局部重绘编辑器：框选成品画面中某一个不满意的手部或背景局部重新生成替换，同时保留周边其余像素完美衔接。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="midjourney-onboarding-web-steps">
+        <div class="section-head"><h2>二、Midjourney 账号接入、Web 工作台面板结构与标准操作步骤</h2></div>
+        <p>早期使用 Midjourney 强依赖先注册 Discord 账号再进入官方服务器频道；现今新用户已可以直接在官方 Web 网站通过 Google 账号或现有 Discord 账号一键登录创建工作区。Web 工作台界面按极客与设计师习惯紧凑布局：最左侧竖栏集中排列「Explore（灵感社区提示词浏览）」「Create（核心创作与实时队列画廊）」「Edit（图像编辑器）」「Organize（文件夹整理导出）」「Chat（网页内嵌主题房间）」；顶部输入条右侧内置直观的设置图标，只需点选比例横竖屏、风格化强度与变化程度滑块即可，无须死记 <code>--ar</code>、<code>--s</code> 等繁杂命令行尾缀。</p><p>为了同时保障网页工作台与高分辨率成图 CDN 顺畅加载、不出现“提示词发出去却一直裂图”的窘境，推荐按以下四步配置运行环境：</p>
+        
+        <ol class="step-list"><li>1. 升级并更新本地客户端分流规则：打开桌面客户端启用 <strong>Rule（规则分流）</strong> 模式并更新最新 <code>geosite</code> 规则集，特别检查是否包含 <code>midjourney.com</code>、<code>discord.com</code>、<code>discordapp.com</code>、<code>cdn.discordapp.com</code> 与 <code>media.discordapp.net</code>。</li><li>2. 如仍使用桌面版 Discord 端请开启 TUN 模式：因为 Windows/macOS 原生 Discord 客户端内建网关对普通系统 HTTP 代理支持较差，开启 TUN 模式（参见 <a href="/clients/macos/">macOS客户端手册</a> 或 Windows 手册）能一步彻底解决始终卡在「Starting / Connecting」的界面死锁。</li><li>3. 登录官网完成订阅确认与首次出图：访问 <code>midjourney.com</code> 完成登录与合规订阅激活后，切至左侧「Create」页，输入核心画面描述与风格词，点开右侧参数面板选定长宽比与版本，提交任务后即会在队列实时刷新四宫格进度预览。</li><li>4. 配置批量高清导出与流量监测：选中满意单图执行 Upscale 高清放大并批量下载整理；若连续进行数十轮高精度探索，随时观察代理客户端实时流量计数及节点倍率。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="midjourney-plans-device-compat">
+        <div class="section-head"><h2>三、Midjourney 付费层级边界（含免费现状）与多端硬件兼容性</h2></div>
+        <p>需要特别向新用户核实说明的是：除了极其罕见的特定限时开放体验外，Midjourney 绝大多数时候<strong>不再长期开放常规无门槛免费出图额度</strong>，通常需要购买官方基础订阅计划（Basic / Standard / Pro / Mega 等层级）方可正常提交生图任务。各订阅层级之间的核心功能边界在于「每月含有的快速出图（Fast Hours）GPU 耗时配额」「是否包含不限次数慢速队列出图（Relax Mode，通常自 Standard 起提供）」「最大同时排队任务数」以及 Pro/Mega 级别独有的「隐私隐身模式（Stealth Mode，避免个人生成作品自动公开展示在官方 Explore 社区流中）」。各档位实时月费/年付金额与最新 GPU 耗时计价细则请以官网 Account 订阅页即时公示为准。</p><p>在不同设备使用 Midjourney 时的主要兼容要点汇总如下：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>使用方式与终端</th><th>访问入口</th><th>网络链路关键依赖</th><th>常见故障与调优策略</th></tr></thead><tbody><tr><td>桌面端 Web 创作面板</td><td>midjourney.com (Chrome / Safari)</td><td>要求网页静态资源及高频异步进度更新流顺畅不断连</td><td>图片放大预览极慢或裂图时检查浏览器控制台是否有 CDN 域走了直连</td></tr><tr><td>Windows / macOS 原生 Discord</td><td>官方桌面客户端</td><td>高度依赖 <code>gateway.discord.gg</code> 实时 WebSocket 长连接与 UDP 语音/媒体</td><td>不吃普通系统代理报错无法更新时，一键打开客户端 TUN 模式即通</td></tr><tr><td>手机 / iPad 平板端</td><td>移动端浏览器 / 移动 Discord App</td><td>平板端分屏预览大图与批量保存对持续下行带宽及稳定性敏感</td><td>参考 iPadOS 手册保持轻量化规则，切勿把几百兆图库留在低稳定性免费节点刷新</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="midjourney-cdn-limits-troubleshooting">
+        <div class="section-head"><h2>四、破解大图裂开、连接卡死与内容安全边界：排障与套餐规划建议</h2></div>
+        <p>设计师使用 Midjourney 最痛心的两种情况莫过于“文字指令发出了，结果画廊里只有灰框转圈或破图图标”以及“垫图参考（Image Prompt）上传半天提示超时失败”。裂图故障百分之九十以上源自基础设施的域分离架构——文字指令走主站域名，而最终呈现的四宫格缩略图、原图放大结果及参考垫图均托管在独立的媒体 CDN 节点上。如果你长期未更新客户端 <code>geosite</code> 分流库、或者手工写规则时只把主域写进了代理组而忘了图片 CDN 域，就会出现文字正常、大图永远打不开的经典故障（维护规则技巧见 <a href="/dossier/split-tunneling-geosite-rules-maintenance/">分流规则优先级与维护</a>）。</p><p>另一方面，Midjourney 官方拥有相当严格的「违禁提示词自动过滤系统」，涉及过度暴露、严重暴力血腥、侵权敏感人物或违规诱导生成内容会被自动阻断警告乃至触发账号审查；此外若在基础计划下未开通隐身模式，你在频道/工作台生成的商业保密概念草图也有可能被展示在社区公共图廊，团队商业项目在订阅前务必核查对应层级的隐私权限条款。网络与预算规划方面，高频商业设计出图属于典型的中大流量消耗场景，在参照 <a href="/airport-recommendation/">机场推荐研究</a> 挑选机场时，切勿因为贪图 1x 廉价低价档而忽略总流量上限与节点的倍率标注，建议优先选用稳定性扎实、不频繁丢包的高性价比套餐。</p>
+        <ul><li>Discord 桌面软件一直停在「Update Failed / Downloading Update」：更新下载通道走固定分发服务器，开启客户端 TUN 模式再启动即可顺畅拉取更新包。</li><li>上传本地手绘垫图到 Web 编辑器总是进度报错：先将过于庞大的数十兆原图压缩到 5MB 以内的主流分辨率 JPG/PNG 再上传，既省机场上行流量又大幅提升传输成功率。</li><li>浏览 Explore 灵感广场瀑布流瞬间耗光少量入门包流量：大量高清预览流连续加载体积可观，高频逛图库或抽卡务必提前看清基础流量包总量。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="midjourney-peer-comparison">
+        <div class="section-head"><h2>五、AI 图像与多模态视觉工具横向比较及搭配选用参考</h2></div>
+        <p>面对商业级视觉创作，不同 AI 生图与视频工具在文字排版控制、局部精准可控度及动态延展上有明显分工。下表对比三款主流工具的现实差异：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>对比指标</th><th>Midjourney</th><th>ChatGPT 内置图像生成 (OpenAI)</th><th>Runway (AI 视频与重绘)</th></tr></thead><tbody><tr><td>核心强项</td><td>极致的画面质感、光影艺术张力与海量风格控制参数</td><td>极强的自然语言语义理解、多轮对话微调以及图内英文文字排版精准度</td><td>以高质量静图或参考视频为起点，延伸输出镜头运镜连贯的动态视频成片</td></tr><tr><td>网络带宽与分流要求</td><td>WebSocket 队列通信 + 分离式高分图像 CDN 完整分流</td><td>与主对话界面一体化封装，重点保障出口地区合规与媒体子域</td><td>超大原始参考视频上行上传 + 高码率 MP4 成片下载，流量与吞吐需求最高</td></tr><tr><td>推荐衔接工作流</td><td>核心视觉概念图、场景质感底图与高精度平面商业素材首选主力</td><td>用于快速在图内精准布置复杂文字结构、示意图与多轮对话交互改稿</td><td>承接 Midjourney 产出的高质感首帧定妆照，进一步转化为可剪辑动态视频</td></tr></tbody></table></div>
+        
+      </section>
+        <section class="section-block" id="ai-related-reading">
+            <div class="section-head">
+              <h2>延伸阅读与关联配置文章推荐</h2>
+              <span class="section-sub">RELATED GUIDES</span>
+            </div>
+            <div class="dossiers-grid">
+              <article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/ai/category/creative/">AI图片生成分类观察</a></h3>
+                    <p class="dossier-summary">理解高分辨率出图与媒体 CDN 分流规则维护要点</p>
+                  </article><article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/ai/runway/">Runway AI 视频生成配置指南</a></h3>
+                    <p class="dossier-summary">了解文生图与图生视频素材衔接时的套餐流量规划</p>
+                  </article><article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/dossier/split-tunneling-geosite-rules-maintenance/">D-11 · 倍率识别与 Geosite 分流维护</a></h3>
+                    <p class="dossier-summary">确保图片分发 CDN 与大流量出图走对策略组</p>
+                  </article><article class="dossier-card">
+                    <h3 class="dossier-title"><a href="/airport-price-comparison/">机场价格对比专题</a></h3>
+                    <p class="dossier-summary">对比各档位高性价比流量套餐，避免高频抽卡断粮</p>
+                  </article>
+            </div>
+          </section>
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>为什么我在 Midjourney 网页端或 Discord 里发出指令都能响应，生成出的图片却一直转圈裂开？</h3>
+            <p>这是因为文本命令通道和高清预览图加载服务器处于完全不同的 CDN 域名之下。只要你的代理客户端长期未更新分流规则，或人工自定义分流规则时遗漏了图片媒体 CDN 域名（如 <code>cdn.discordapp.com</code>、<code>media.discordapp.net</code> 等），图片请求就会错走本地直连导致裂图加载超时。更新规则集或在规则模式中核实图片域名归属代理组即可修复。</p>
+          </article><article class="faq-item">
+            <h3>使用桌面版 Discord 运行 Midjourney 总是卡在灰色 Connecting 画面进不去，网页却很正常怎么办？</h3>
+            <p>桌面版 Discord 基于 Electron 运行且大量调用实时 WebSocket 网关通信，时常忽略普通的系统级 HTTP 网页代理设置。最直接高效的解决办法是在 Clash Verge Rev、v2rayN 或 macOS 客户端中开启 <strong>TUN 虚拟网卡模式</strong> 接管全机所有底层应用连接。</p>
+          </article><article class="faq-item">
+            <h3>Midjourney 现在还可以免费试用生图吗？必须用国外银行卡订阅吗？</h3>
+            <p>除了官方偶尔面向特定推广期做出的极短暂限时开放外，Midjourney 目前长期不对未付费账号开放常规免费额度，需按官方订阅层级付费使用（支持主流国际信用卡及官方认可的支付方式）。具体实时各档位价格、快速小时配额及支付途径请直接查看官网订阅页面公示。</p>
+          </article><article class="faq-item">
+            <h3>做视觉设计用 Midjourney 一天到晚抽卡，买 8 元起步的机场流量够用吗？</h3>
+            <p>取决于出图与浏览频率。虽然一张预览图只有几兆，但如果习惯频繁刷 Explore 大图库、每天进行上百次四宫格生成、反复做高分辨率 Upscale 并下载整套项目参考图，一个月流量消耗完全可能达到几十 GB。入手前务必通过品牌官网入口仔细核查套餐包含的月度 GB 总量与是否按 1x 倍率计费。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#midjourney-positioning-craft">一、Midjourney 核心视觉定位、功能矩阵与商业创作场景</a></li><li><a class="toc-link" href="#midjourney-onboarding-web-steps">二、Midjourney 账号接入、Web 工作台面板结构与标准操作步骤</a></li><li><a class="toc-link" href="#midjourney-plans-device-compat">三、Midjourney 付费层级边界（含免费现状）与多端硬件兼容性</a></li><li><a class="toc-link" href="#midjourney-cdn-limits-troubleshooting">四、破解大图裂开、连接卡死与内容安全边界：排障与套餐规划建议</a></li><li><a class="toc-link" href="#midjourney-peer-comparison">五、AI 图像与多模态视觉工具横向比较及搭配选用参考</a></li><li><a class="toc-link" href="#ai-related-reading">相关文章与专题推荐</a></li><li><a class="toc-link" href="#faq-section">常见问题与边界说明</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/ai-services-ip-purity-and-region-unlock/">D-12 · 出口 IP 归属与纯净度排查：面向 ChatGPT、Claude 与 Gemini 的风控解析与工具联动</a><span>AI 与应用场景 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/tun-mode-vs-system-proxy-architecture/">D-10 · 如何选择跨平台客户端与工作模式？TUN虚拟网卡接管与系统HTTP代理深度对比及应用场景</a><span>客户端与路由 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/ai/category/creative/">分类专栏：AI图片生成</a><span>查看同场景分类特征与教程列表</span></li><li class="rail-link-item"><a href="/lab/ai-tools/">AI 工具导航中心（8分类·12款）</a><span>浏览全部 AI 工具联网教程</span></li><li class="rail-link-item"><a href="/ai/chatgpt/">ChatGPT 深度指南</a><span>AI对话助手</span></li><li class="rail-link-item"><a href="/ai/claude/">Claude 深度指南</a><span>AI对话助手</span></li><li class="rail-link-item"><a href="/clients/">一级客户端教程中心</a><span>桌面 TUN 模式与移动端按需连接配置</span></li><li class="rail-link-item"><a href="/tools/scamalytics/">Scamalytics IP 风险检测</a><span>排查出口IP欺诈分值与封控风险</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

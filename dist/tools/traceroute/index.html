@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>路由追踪工具(MTR/Tracert)教程：定位跨境第一跳瓶颈 | 机场情报观察站</title>
+  <meta name="description" content="详细讲解在 Windows、macOS 与 Linux 下如何使用 tracert、mtr 排查跨境代理第一跳路由绕远与跨网丢包，结合 BGPHE.NET 看懂每一跳节点意义。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/tools/traceroute/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="路由追踪工具(MTR/Tracert)教程：定位跨境第一跳瓶颈 | 机场情报观察站">
+  <meta property="og:description" content="详细讲解在 Windows、macOS 与 Linux 下如何使用 tracert、mtr 排查跨境代理第一跳路由绕远与跨网丢包，结合 BGPHE.NET 看懂每一跳节点意义。">
+  <meta property="og:url" content="https://jichangqingbao.click/tools/traceroute/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — 路由追踪工具(MTR/Tracert)教程：定位跨境第一跳瓶颈 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="路由追踪工具(MTR/Tracert)教程：定位跨境第一跳瓶颈 | 机场情报观察站">
+  <meta name="twitter:description" content="详细讲解在 Windows、macOS 与 Linux 下如何使用 tracert、mtr 排查跨境代理第一跳路由绕远与跨网丢包，结合 BGPHE.NET 看懂每一跳节点意义。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"路由追踪工具（MTR / Tracert 分段诊断） 使用教程与结果分析","description":"详细讲解在 Windows、macOS 与 Linux 下如何使用 tracert、mtr 排查跨境代理第一跳路由绕远与跨网丢包，结合 BGPHE.NET 看懂每一跳节点意义。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/tools/traceroute/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"网络工具实验室","item":"https://jichangqingbao.click/lab/network-tools/"},{"@type":"ListItem","position":3,"name":"路由追踪工具（MTR / Tracert 分段诊断）","item":"https://jichangqingbao.click/tools/traceroute/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"开启 TUN 模式的时候可以直接在终端里运行 `tracert` 测节点入口吗？","acceptedAnswer":{"@type":"Answer","text":"不建议。如果开启 TUN 时终端里的入口域名正好被客户端错误匹配甚至走入了自己代理隧道，测出来的路由全是在虚拟网卡内打转的数据，完全不准确。做物理去程路由追踪务必在断开代理或确保直连状态下执行。"}},{"@type":"Question","name":"看到路由经过了 `100.64.x.x` 开头的内网 IP 是正常的吗？","acceptedAnswer":{"@type":"Answer","text":"完全正常。100.64.0.0/10 是专门保留给运营商级大内网 NAT（CGNAT）使用的共享地址空间，目前全国绝大多数家庭宽带分配的都是此类运营商内网出口地址，只要跳数延迟平稳就无需担心。"}},{"@type":"Question","name":"如果家里宽带追踪到某服务商的广东入口只有 20ms，但晚上还是慢，说明什么？","acceptedAnswer":{"@type":"Answer","text":"说明国内第一跳链路（家庭宽带到境内入口）大概率很健康，瓶颈发生在后面两段：可能是该入口服务器晚高峰单机并发过载、专线总出口拥塞，或者是境外落地机器到目标网站绕路。此时可以换同一服务商的不同地区或不同前缀节点交叉比对。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link is-active" href="/lab/network-tools/" aria-current="page">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/lab/network-tools/">网络工具实验室</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">路由追踪工具（MTR / Tracert 分段诊断）</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">TOOL GUIDE // 本站内建诊断方法论</span>
+          <h1 class="page-title">路由追踪工具（MTR / Tracert 分段诊断） — 原理讲解、实操步骤与结果分析教程</h1>
+          <p class="page-lead">利用系统原生 tracert / mtr 命令行定位本地路由器、运营商骨干跨网以及境内入口第一跳拥塞的工程实操手册。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：官方工具规范与观察站实操流程</span>
+            <span>最近更新：2026-12-18</span>
+            <span>工具分类：本站内建诊断方法论</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="/lab/network-tools/">前往网络工具实验室</a>
+            <a class="btn btn-outline" href="/lab/network-tools/">返回工具实验室全集</a>
+          </div>
+        </header>
+
+        <section class="section-block article-prose" id="tool-intro">
+          <div class="section-head"><h2>一、照亮家庭宽带到境内入口“第一段路”的 X 光透视仪</h2></div>
+          <p>当代理使用起来时快时慢甚至特定时间段频频断流，很多人习惯立刻把责任全部归咎于服务商“专线不好”。但正如我们在 <a href="/tech/iepl/">IEPL 专线架构分析</a> 中详细拆解的三段式跨境链路模型那样：从你的电脑到境外目标网站，第一段路（家庭路由器 → 服务商境内接入入口机房）走的依然是国内三大运营商的公共互联网。</p><p>如果这第一段路在本地就已经因为光猫老旧、小区晚高峰出口爆满、或者跨省跨网（例如北方移动用户连往南方纯单线电信入口）而出现 <code>5%–10%</code> 的连续丢包，那么后面即使对接再昂贵的私有海底电路也根本无法挽救。</p><p>路由追踪工具（系统内置的 <code>tracert</code> / <code>traceroute</code> 及进阶 <code>mtr</code>）正是把这关键第一跳沿途经过的每一个骨干节点延时与丢包全部打印在屏幕上的 X 光透视仪。</p>
+        </section>
+
+        <section class="section-block article-prose" id="tool-principle">
+          <div class="section-head"><h2>二、TTL 生存时间递进失效与 MTR 双向连续发包诊断原理</h2></div>
+          <p>路由追踪利用的是 IP 数据包头部内置的生存时间字段（TTL, Time To Live）递增淘汰机制：探测程序先往目标服务器发送一个设定 <code>TTL=1</code> 的试探包，包刚抵达第一跳家庭路由器就被把 TTL 减至 <code>0</code> 而丢弃，同时该路由器按照标准协议向本机回传一条 ICMP Time Exceeded 超时通知，顺便亮出自己的 IP 与到达耗时；随后程序依次把 TTL 调高为 <code>2</code>、<code>3</code>、<code>4</code>……一路向前推进直到抵达终点。</p><p>不过，传统的 <code>tracert</code> 每跳仅仅象征性地探测三个包，面对偶发瞬时抖动和晚高峰随机丢包极易产生遗漏；而 <strong><code>mtr</code>（My Traceroute，Linux/macOS 自带或安装即用，Windows 可用开源 WinMTR 或 NextTrace 替代）</strong> 则会持续几十秒不断发包，并同时汇报每一跳路由器的「丢包率（Loss%）」以及「平均（Avg）/ 最差（Wrst）/ 标准差（StDev）」延迟趋势。</p><p>学会阅读连续发包表格最大的实战价值，在于把“中间路由设备纯粹限速不爱回 ICMP 包（表现为仅中间某一跳显示丢包但后续终点 0% 丢包）”与“从某一跳起所有后续跳及终点全线持续丢包抬升”这两者精准区分开来。</p>
+        </section>
+
+        <section class="section-block article-prose" id="tool-steps">
+          <div class="section-head"><h2>三、断开代理直测去程路由的 Windows/macOS/Linux 标准指令</h2></div>
+          <ol class="step-list">
+            <li>第一步：从你的代理客户端节点配置细节中查看当前所用节点的入口域名或 IP 地址（严禁把完整带有个人密码的订阅发给任何外部在线诊断网站，只取单个主机地址在自己本地终端检测）。</li><li>第二步：<strong>务必先关闭代理软件的「系统代理」和「TUN 虚拟网卡模式」</strong>——物理路由追踪必须直接从你电脑原生物理网卡直发向境内入口，否则请求会被本地 TUN 拦进假网卡环路而测出毫无意义的假路径。</li><li>第三步：按各自操作系统运行排查指令：Windows 打开 PowerShell 执行 <code>tracert -d &lt;入口地址&gt;</code>（加 <code>-d</code> 避免慢速反向域名查找，或安装开源可视化 NextTrace 直观显示省市运营商归属）；macOS/Linux 在终端运行 <code>traceroute -n &lt;入口地址&gt;</code> 或提权执行 <code>sudo mtr -r -c 50 -n &lt;入口地址&gt;</code>。</li><li>第四步：等待追踪全部打印结束，重点扫视第 1 跳（你家路由器）、第 2–4 跳（本市/本省运营商接入城域网）以及第 5–10 跳（省际骨干网与入口机房接驳段），可把骨干节点 IP 代入 <a href="/tools/bgphe/">BGPHE.NET</a> 核对所属运营商。</li><li>第五步：若发现第一跳或省内某段跨网严重拥塞，保留截图对比服务商列表里更贴近自己本地运营商的备用入口地区节点重新验证。</li>
+          </ol>
+        </section>
+
+        <section class="section-block article-prose" id="tool-results">
+          <div class="section-head"><h2>四、区分“中间节点假丢包”与“真实路由拐点拥塞”对照表</h2></div>
+          <p>读取路由追踪打印列表最常见的陷阱是被几个中间 <code>* * *</code> 星号吓住。直接对照以下四类常见打印形态做出准确处置：</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>追踪列表特征现象</th><th>底层真实含义</th><th>下一步排障措施</th></tr></thead>
+              <tbody>
+                <tr><td>第 1 跳家用网关延迟已跳至 20–80ms 或偶尔丢包</td><td>家庭内网（Wi-Fi 干扰、路由器死机或网线老旧）故障</td><td>重启光猫路由、切换 5GHz 信道或插网线直连电脑复测</td></tr><tr><td>中间某几跳显示 <code>* * *</code> 或高丢包，但下一跳延迟和丢包恢复为 0%</td><td>该中间骨干路由器限制了 ICMP 回包优先级（Control Plane Policing）</td><td>属于完全正常的假性丢包，直接忽略该中间跳看后续终点即可</td></tr><tr><td>从第 5 跳开始到最终可响应跳，延迟突然暴涨 80ms 且持续丢包</td><td>本地宽带与目标入口机房之间发生真实跨网/跨省拥塞</td><td>换用服务商节点列表内贴近你本地运营商或省份的其他入口节点</td></tr><tr><td>最后一两跳全是 <code>* * *</code> 且前序所有跳稳定低延迟</td><td>入口服务器防火墙开启了禁 Ping 保护，前段链路本身健康</td><td>前序无拥塞即可放心使用，回客户端用 URL-Test 验实际连通</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-block article-prose is-mist" id="tool-limits">
+          <div class="section-head"><h2>五、屏蔽隧道内部跳数边界与运营商 CGNAT 地址识别说明</h2></div>
+          <ul>
+            <li>在本机电脑终端运行的 <code>tracert</code> 与 <code>mtr</code> <strong>物理上只能观测到「你家电脑 → 机场境内入口服务器」这一段去程路径</strong>。数据包进入服务端加密隧道穿过 IEPL/IPLC 二层专线以及境外落地机房后的跳数完全对外隐藏封装，绝不可能从客户端一侧靠 <code>tracert</code> 透视出内部二层电路（验证境外落地互联需另看 <a href="/tools/bgphe/">BGPHE.NET</a>）。</li><li>越来越多境内优质入口中转为了防御恶意 DDoS 攻击，直接在机房边界全面屏蔽了一切外部 ICMP/UDP 探测报文，因此末尾最后两三跳全呈 <code>* * *</code> 是极常见防御策略，绝对不代表服务器宕机或线路损坏。</li><li>公共互联网常见“去程走电信直连、回程却绕道另一条繁忙跨省链路”的不对称路由（Asymmetric Routing）特性，所以本机测去程健康时若仍觉卡顿，结合晚高峰连续真实网页响应及 <a href="/tools/fault-diagnosis/">故障诊断自检清单</a> 联合排查最客观。</li><li>如果在连接学校、公司防审计内网环境下全路程第一跳之后全为星号，往往是单位内网网关拦截了一切外发测试 TTL 超时包。</li>
+          </ul>
+        </section>
+
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 3 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>开启 TUN 模式的时候可以直接在终端里运行 `tracert` 测节点入口吗？</h3>
+            <p>不建议。如果开启 TUN 时终端里的入口域名正好被客户端错误匹配甚至走入了自己代理隧道，测出来的路由全是在虚拟网卡内打转的数据，完全不准确。做物理去程路由追踪务必在断开代理或确保直连状态下执行。</p>
+          </article><article class="faq-item">
+            <h3>看到路由经过了 `100.64.x.x` 开头的内网 IP 是正常的吗？</h3>
+            <p>完全正常。<code>100.64.0.0/10</code> 是专门保留给运营商级大内网 NAT（CGNAT）使用的共享地址空间，目前全国绝大多数家庭宽带分配的都是此类运营商内网出口地址，只要跳数延迟平稳就无需担心。</p>
+          </article><article class="faq-item">
+            <h3>如果家里宽带追踪到某服务商的广东入口只有 20ms，但晚上还是慢，说明什么？</h3>
+            <p>说明国内第一跳链路（家庭宽带到境内入口）大概率很健康，瓶颈发生在后面两段：可能是该入口服务器晚高峰单机并发过载、专线总出口拥塞，或者是境外落地机器到目标网站绕路。此时可以换同一服务商的不同地区或不同前缀节点交叉比对。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#tool-intro">一、照亮家庭宽带到境内入口“第一段路”的 X 光透视仪</a></li><li><a class="toc-link" href="#tool-principle">二、TTL 生存时间递进失效与 MTR 双向连续发包诊断原理</a></li><li><a class="toc-link" href="#tool-steps">三、断开代理直测去程路由的 Windows/macOS/Linux 标准指令</a></li><li><a class="toc-link" href="#tool-results">四、区分“中间节点假丢包”与“真实路由拐点拥塞”对照表</a></li><li><a class="toc-link" href="#tool-limits">五、屏蔽隧道内部跳数边界与运营商 CGNAT 地址识别说明</a></li><li><a class="toc-link" href="#faq-section">六、常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/ai-services-ip-purity-and-region-unlock/">D-12 · 出口 IP 归属与纯净度排查：面向 ChatGPT、Claude 与 Gemini 的风控解析与工具联动</a><span>AI 与应用场景 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室总览</a><span>查看全部11款工具与预算模拟器</span></li><li class="rail-link-item"><a href="/tools/ipinfo/">IPinfo.io 使用教程</a><span>IP归属与ASN查询</span></li><li class="rail-link-item"><a href="/tools/scamalytics/">Scamalytics 使用教程</a><span>IP风险与纯净度评分</span></li><li class="rail-link-item"><a href="/tools/bgphe/">BGPHE.NET 使用教程</a><span>ASN互联与上游路由分析</span></li><li class="rail-link-item"><a href="/tools/ping0/">Ping0.cc 使用教程</a><span>综合出口与双ISP属性检测</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

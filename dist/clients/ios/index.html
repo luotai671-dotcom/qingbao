@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS (iPhone) 代理客户端教程（Shadowrocket / Stash）：外区ID安全、50MB内存限制与按需连接 | 机场情报观察站</title>
+  <meta name="description" content="iPhone 完整科学联网实操手册：Shadowrocket 与 Stash 选型、非国区 Apple ID 安全隔离、NEPacketTunnelProvider 50MB 内存墙治理、按需连接与错码表。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/clients/ios/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="iOS (iPhone) 代理客户端教程（Shadowrocket / Stash）：外区ID安全、50MB内存限制与按需连接 | 机场情报观察站">
+  <meta property="og:description" content="iPhone 完整科学联网实操手册：Shadowrocket 与 Stash 选型、非国区 Apple ID 安全隔离、NEPacketTunnelProvider 50MB 内存墙治理、按需连接与错码表。">
+  <meta property="og:url" content="https://jichangqingbao.click/clients/ios/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — iOS (iPhone) 代理客户端教程（Shadowrocket / Stash）：外区ID安全、50MB内存限制与按需连接 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="iOS (iPhone) 代理客户端教程（Shadowrocket / Stash）：外区ID安全、50MB内存限制与按需连接 | 机场情报观察站">
+  <meta name="twitter:description" content="iPhone 完整科学联网实操手册：Shadowrocket 与 Stash 选型、非国区 Apple ID 安全隔离、NEPacketTunnelProvider 50MB 内存墙治理、按需连接与错码表。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"iOS客户端手册","description":"iPhone 完整科学联网实操手册：Shadowrocket 与 Stash 选型、非国区 Apple ID 安全隔离、NEPacketTunnelProvider 50MB 内存墙治理、按需连接与错码表。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/clients/ios/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangqingbao.click/clients/"},{"@type":"ListItem","position":3,"name":"iOS客户端手册","item":"https://jichangqingbao.click/clients/ios/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为了下载 Shadowrocket 或 Stash，我可以用网上找来的共享苹果账号登录手机设置里的 iCloud 吗？","acceptedAnswer":{"@type":"Answer","text":"千万不要！在系统「设置」顶栏登录别人控制的 iCloud 账号，对方可以直接通过苹果官网远程开启“丢失模式”一键锁死您的整台 iPhone 手机进而敲诈勒索。哪怕需要借用或切换外区账号购买正版工具，也必须仅在蓝色「App Store」应用商店右上角内部登录，下载完成后立刻切回自己的国区商店账号即可。"}},{"@type":"Question","name":"为什么 iPhone 挂着小火箭在后台开着开着，顶部 VPN 图标就会自己消失闪烁一下造成微信语音中断？","acceptedAnswer":{"@type":"Answer","text":"这是因为苹果系统规定所有第三方网络扩展进程（NEPacketTunnelProvider）硬性最多只能使用大约 50MB 内存，超过一丁点立刻被系统强制重启。排查重点是清理掉那些包含几万条广告拦截正则表达式或几十个超长外部脚本的“豪华懒人配置”，恢复软件自带轻量化精简规则就能稳如磐石。"}},{"@type":"Question","name":"如何在 iPhone 上实现打开外网软件时自动打开代理，或切出家庭 Wi-Fi 时自动接管？","acceptedAnswer":{"@type":"Answer","text":"只需进入客户端设置里的「按需连接（On Demand）」功能启用对应规则即可（也可进一步利用 iOS 原生「快捷指令 App → 自动化」设置当打开特定海外应用时自动触发客户端连接，退出时按需调整），既省电又免去了频繁手动切屏点开关的麻烦。"}},{"@type":"Question","name":"以前在电脑或者网页订阅里用过的机场套餐链接，能直接拿来导入到 iPhone 客户端上吗？","acceptedAnswer":{"@type":"Answer","text":"全站 23 家机场统一支持 VLESS 协议与标准订阅协议，且购买后通常支持多终端同时使用（具体允许的同时在线并发设备数量与 IP 数上限需在服务商官网详情页核实）。在手机 Safari 登录同一个服务商官网复制对应格式的订阅链接即可导入 iPhone 协同使用。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/clients/ios/" aria-current="page">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/clients/">客户端教程中心</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">iOS客户端手册</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">CLIENT MANUAL // IOS (IPHONE)</span>
+          <h1 class="page-title">iOS客户端手册</h1>
+          <p class="page-lead">针对 iPhone 与 iOS 闭源沙箱环境，详述正版海外区软件合规获取（严防系统 iCloud 锁机风险）、NEPacketTunnelProvider 内存墙瘦身、按需连接自动化与断流修复。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：开源客户端内核文档与六端差异化实操库</span>
+            <span>最近更新：2026-12-18</span>
+            <span>协议底座：23家品牌统一适用 VLESS · 10 分钟</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="/clients/">返回一级客户端教程中心</a>
+            <a class="btn btn-outline" href="/knowledge/troubleshooting/">五步故障排查决策树</a>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="ios-selection">
+        <div class="section-head"><h2>一、iOS 客户端选型：严格匹配苹果沙箱与全库 VLESS 生态</h2></div>
+        <p>苹果移动操作系统禁止未经 App Store 签名的第三方开源侧载包长期稳定运行网络扩展，因此 iPhone 用户必须依赖海外区 App Store 正式上架的商业买断制工具。面向 23 家服务商全员支持的 VLESS 与 Reality 协议，iOS 平台最主流可靠的选择集中在以下软件之间：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>客户端名称</th><th>规则与订阅兼容特征</th><th>内存开销与界面特性</th><th>最适合人群</th></tr></thead><tbody><tr><td>Shadowrocket（俗称小火箭）</td><td>支持通用订阅/V2Ray/Base64/VLESS/Reality 直入，配置最省心</td><td>纯轻量化内核，日常驻留极省电且极少触碰 iOS 扩展内存崩溃红线</td><td>绝大多数追求开箱即用、低故障率及老款 iPhone 稳定体验的用户</td></tr><tr><td>Stash</td><td>直接使用与电脑桌面端同源的 Clash Meta (Mihomo) YAML 配置</td><td>现代 iOS 原生极简 UI，支持与 Mac/iPad 通过 iCloud 无缝同步配置</td><td>电脑已在用 Clash Verge Rev 希望一套配置吃遍全家的用户</td></tr><tr><td>Quantumult X / Loon</td><td>拥有强大的重写脚本与自定义分流策略系统，支持 VLESS 现代协议</td><td>功能深度丰富，需要匹配专门规则片段或服务商提供的对应订阅格式</td><td>擅长细粒度自定义网络规则和模块化的进阶玩家</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="ios-install-permissions">
+        <div class="section-head"><h2>二、合规商店安装步骤、VPN 配置授权与 Apple ID 安全隔离红线</h2></div>
+        <p>在 iPhone 获取与安装客户端，安全底线高于一切——历史上无数新手因为错误登录陌生人提供的共享苹果账号而惨遭远程锁机变砖！务必严格按以下步骤安装并授予系统授权：</p>
+        
+        <ol class="step-list"><li>1. 在仅限 App Store 内部切换自建海外区 Apple ID：<strong>绝对禁止在手机桌面「设置（Settings）」顶部的系统 iCloud 主位置退出自己的账号去登录来历不明的共享 Apple ID（否则极易被恶意开启“查找我的 iPhone”远程锁定整部手机！）</strong>。最安全的做法是自己注册一个独立外区账号，并在打开蓝色的「App Store」图标后，仅点击右上角头像在商店页面底部注销再登录外区号购买正版软件（下载完毕随时可切回原国区商店账号，完全不影响已装 App 正常运转）。</li><li>2. 核对应用开发者名称谨防高仿山寨软件：在海外商店搜索下载 Shadowrocket 或 Stash 时，务必核验英文拼写、官方开发者署名（如 Shadow Launch Technology Limited）与真实评价数，切忌下载国内应用市场大量出现的同名高仿广告垃圾工具。</li><li>3. 授权系统建立 VPN 网络描述文件：首次打开软件并尝试开启顶部连接开关时，iOS 系统会弹出「“xxx”想要添加 VPN 配置」警告，点击「允许」并验证面容 ID（Face ID）或锁屏密码。</li><li>4. 核验「设置 → 通用 → VPN 与设备管理」：授权成功后在该系统菜单中能看到对应的描述文件项；如在开启时无反应，切到系统设置确认无其余已开启且互相冲突的第三方安全/加速 VPN 描述文件。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="ios-startup-ui">
+        <div class="section-head"><h2>三、iPhone 首次启动基础认识、连通性测试与默认设置检查</h2></div>
+        <p>以经典轻便的 Shadowrocket 为例，首次打开主界面底部排列为「首页（连接主开关、全局路由选择与节点清单）」「数据（实时速率曲线与流量统计）」「配置（管理 <code>.conf</code> 分流策略文件）」「设置（订阅自动更新、按需连接与杂项）」。</p><p>在还没有导入机场订阅之前，建议先点开底部「首页 → 全局路由（Global Routing）」，确认其默认为 <strong>配置（Config）</strong> 而非“代理（Proxy）”或“直连（Direct）”——选择“配置”即代表按规则智能分流，避免微信图片加载绕路也避免海外 App 被直连拦截；接着顺手进入底部「设置 → 订阅」，开启「打开时更新（Update on Open）」即可在每次进入软件时顺畅同步最新可用节点状态。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="ios-import-protocol">
+        <div class="section-head"><h2>四、iPhone 订阅扫码/一键导入、选线技巧与 VLESS 参数核验</h2></div>
+        <p>苹果移动生态的订阅导入体验非常顺滑，但选线和协议检查仍不能省步骤：</p>
+        
+        <ol class="step-list"><li>1. 在 Safari 登录服务商官网控制面板：找到订阅栏，如面板提供专门的「一键导入 Shadowrocket / Stash」按钮可直接点击唤起软件；或者复制 <strong>通用/V2Ray 订阅链接</strong>（Stash 选 <strong>Clash Meta</strong>），也可在电脑屏幕打开服务商面板并用客户端左上角扫一扫二维码直接读取。</li><li>2. 在客户端核对导入的节点与订阅信息：导入后首页顶部应能清晰看到机场名称、剩余可用流量以及订阅有效期；点一次「连通性测试（Connectivity Test）」，等待各地区节点右侧显示真实毫秒级绿色数值（而非简单的不可靠 ICMP Ping）。</li><li>3. 选择恰当地区节点并禁用乱跳：点击选定单一延迟表现稳定且与您业务匹配的节点（例如日常访问 ChatGPT/Claude App 建议固定选定美国、日本或新加坡可用节点）。</li><li>4. 点开节点右侧感叹号 <code>i</code> 检查协议细节：确认节点类型显示 <code>VLESS</code>，且 <code>TLS</code>、端口、<code>XTLS / Vision</code> 流控或 <code>Reality</code> 公钥/ShortID 参数均自动填入完整（若有缺失往往是误复制了老旧协议格式订阅所致，返回面板重新复制新版通用/Meta 链接即可）。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="ios-dns-ondemand">
+        <div class="section-head"><h2>五、iOS 专属调优：50MB 扩展内存墙治理、按需连接（On Demand）与 DNS 设置</h2></div>
+        <p>iOS 客户端与其他桌面系统的最大架构分水岭在于苹果系统极其苛刻的 <strong>Network Extension（网络扩展 <code>NEPacketTunnelProvider</code>）硬性内存上限——通常仅约 50MB 左右</strong>。一旦你在客户端里塞入了包含数万行正则表达式或几十个超长第三方远程广告过滤文本列表的豪华配置，iPhone 在后台连续刷高并发网页或看高清视频时，系统底层扩展进程就会因为一瞬间冲破内存红线而被强制重启杀死，表现为顶部 VPN 图标忽然闪烁一下、所有正在发送的微信语音或网页突然卡死几秒！因此 iOS 分流必须坚持「极简主义」（详参 <a href="/dossier/ios-ipados-vpn-profile-and-battery/">D-18 专题研究</a>）：在 Shadowrocket 使用轻量内置默认规则，在 Stash 则尽量采用 <code>.mrs</code> 二进制规则集而非海量纯文本域名表，更不要开启不必要的全天候冗余 HTTP 解密抓包（MITM）脚本挂在后台耗电。</p><p>在「DNS 设置」与「按需连接（On Demand）」方面：首先，在客户端内置 DNS 设置中保留合规加密上游及 Fake-IP/智能分流策略，并确保打开手机「设置 → Safari 浏览器」或关闭不必要的系统层级竞争特性（如关闭与节点冲突的「iCloud 专用代理 Private Relay」，以免苹果自有双跳加速与代理隧道抢占导致转圈）；其次，进入客户端「设置 → 按需连接（On Demand）」，开启后可配置“连接任何网络均自动启动”或设定在家庭特定安全 Wi-Fi 之外的蜂窝移动网络下自动挂起隧道，彻底告别出门切 5G 还要重新解锁亮屏去点开关的繁琐流程。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="ios-troubleshooting">
+        <div class="section-head"><h2>六、iPhone 闪断掉线、蜂窝 5G 异常及订阅更新失败排障方法</h2></div>
+        <p>日常用 iPhone 遇到掉线或刷不出新节点时，遵循以下精简动作迅速排障：</p>
+        <ul><li>故障 1：明明顶部状态栏显示 VPN 已开启，但微信加载转圈且海外软件全部打不开——打开客户端查看「全局路由」是否错设为直连，或测试节点是否全部超时；若启用了苹果「iCloud 专用代理」，请在系统设置「个人头像 → iCloud → 专用代理」中将其关闭测试。</li><li>故障 2：后台看视频或切换回软件时频繁重连闪断——百分百是配置规则过于臃肿触发了 50MB 系统扩展内存杀手，或是开启了多套复杂去广告复写脚本。先换回软件自带标准轻量化规则配置测试半小时即可立马印证。</li><li>故障 3：向左滑或点刷新按钮更新订阅提示网络失败——先关闭顶部连接总开关，利用手机纯净蜂窝 5G 数据刷新一次；若主域名已遭解析干扰，切换到另一个还通畅的备用节点再点更新订阅。</li><li>故障 4：连接后电池掉电发烫明显——关闭全天候不间断后台延迟测速检查、削减冗余规则条数、尽量避开需要高频重连的高丢包垃圾线路。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="ios-error-codes">
+        <div class="section-head"><h2>七、iOS 客户端高频报错与系统现象对照速查表</h2></div>
+        <p>针对苹果移动系统内最常见提示与日志异常，可对照下表第一时间精准修复：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>报错提示 / 异常表征</th><th>iOS 系统底层原因</th><th>针对性解决操作</th></tr></thead><tbody><tr><td>顶部 VPN 图标隔几分钟自己消失再重新出现</td><td><code>NEPacketTunnelProvider</code> 网络扩展突破约 50MB 内存配额遭 iOS 强杀重启</td><td>替换掉臃肿超长的去广告/分流规则，关闭长期后台开启的 MITM 抓包脚本</td></tr><tr><td>TLS Handshake Timeout / EOF</td><td>节点线路晚高峰严重拥塞丢包，或 iPhone 系统时间手动被误调偏</td><td>校对「设置 → 通用 → 日期与时间」自动设置；切换更稳健地区专线节点</td></tr><tr><td>更新订阅报 HTTP 403 / 404 / Invalid URL</td><td>订阅套餐已到期失效、官网更换了安全密钥 Token 或链接尾端漏复制字符</td><td>登录机场网页控制面板查看套餐状态并重新复制完整最新订阅地址</td></tr><tr><td>Connection Refused / 无法添加 VPN 配置</td><td>手机存在其余未删除的冲突 VPN 描述文件，或开启了 iOS 内容与隐私访问限制</td><td>进「设置 → 通用 → VPN 与设备管理」清理多余旧 VPN 档案，并关闭屏幕使用时间拦截</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="ios-update-security">
+        <div class="section-head"><h2>八、App Store 更新、描述文件彻底清理与 iPhone 账号安全注意事项</h2></div>
+        <p>更新 Shadowrocket / Stash 时，在 App Store 切换至当初购买该 App 的同一个海外区苹果账号即可直接点击更新，无需卸载重装，原本保存在手机里的订阅节点与配置会完整继承保留；若某天不再使用需要彻底清理，只需先在软件内部把顶部连接开关设为关闭，随后长按卸载该 App，系统会自动同步撤除对应的 VPN 描述文件（也可再进「设置 → 通用 → VPN 与设备管理」手动复查删除残留档案）。</p><p>最后务必牢记三条 iPhone 安全准则：第一，<strong>绝不要出于省几十元购买软件的侥幸心理，在手机系统顶部的「设置 → Apple ID / iCloud」栏位输入网上搜来的免费共享账号密码</strong>——永远只在「App Store 商店」局部登录自己注册或完全可控的独立 ID；第二，切勿安装来历不明的“企业签名版”或所谓免外区 ID 的“TestFlight 破解安装包”，个人网银与相册隐私远比应用买断费珍贵得多；第三，使用完后及时用 Safari 访问 <a href="/tools/dnsleaktest/">DNSLeakTest</a> 与 <a href="/tools/ipinfo/">IPinfo.io</a> 检查手机端是否存在解析泄露。</p>
+        
+        
+        
+        
+      </section>
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>为了下载 Shadowrocket 或 Stash，我可以用网上找来的共享苹果账号登录手机设置里的 iCloud 吗？</h3>
+            <p>千万不要！在系统「设置」顶栏登录别人控制的 iCloud 账号，对方可以直接通过苹果官网远程开启“丢失模式”一键锁死您的整台 iPhone 手机进而敲诈勒索。哪怕需要借用或切换外区账号购买正版工具，也必须<strong>仅在蓝色「App Store」应用商店右上角内部登录</strong>，下载完成后立刻切回自己的国区商店账号即可。</p>
+          </article><article class="faq-item">
+            <h3>为什么 iPhone 挂着小火箭在后台开着开着，顶部 VPN 图标就会自己消失闪烁一下造成微信语音中断？</h3>
+            <p>这是因为苹果系统规定所有第三方网络扩展进程（<code>NEPacketTunnelProvider</code>）硬性最多只能使用大约 50MB 内存，超过一丁点立刻被系统强制重启。排查重点是清理掉那些包含几万条广告拦截正则表达式或几十个超长外部脚本的“豪华懒人配置”，恢复软件自带轻量化精简规则就能稳如磐石。</p>
+          </article><article class="faq-item">
+            <h3>如何在 iPhone 上实现打开外网软件时自动打开代理，或切出家庭 Wi-Fi 时自动接管？</h3>
+            <p>只需进入客户端设置里的「按需连接（On Demand）」功能启用对应规则即可（也可进一步利用 iOS 原生「快捷指令 App → 自动化」设置当打开特定海外应用时自动触发客户端连接，退出时按需调整），既省电又免去了频繁手动切屏点开关的麻烦。</p>
+          </article><article class="faq-item">
+            <h3>以前在电脑或者网页订阅里用过的机场套餐链接，能直接拿来导入到 iPhone 客户端上吗？</h3>
+            <p>全站 23 家机场统一支持 VLESS 协议与标准订阅协议，且购买后通常支持多终端同时使用（具体允许的同时在线并发设备数量与 IP 数上限需在服务商官网详情页核实）。在手机 Safari 登录同一个服务商官网复制对应格式的订阅链接即可导入 iPhone 协同使用。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ios-selection">一、iOS 客户端选型：严格匹配苹果沙箱与全库 VLESS 生态</a></li><li><a class="toc-link" href="#ios-install-permissions">二、合规商店安装步骤、VPN 配置授权与 Apple ID 安全隔离红线</a></li><li><a class="toc-link" href="#ios-startup-ui">三、iPhone 首次启动基础认识、连通性测试与默认设置检查</a></li><li><a class="toc-link" href="#ios-import-protocol">四、iPhone 订阅扫码/一键导入、选线技巧与 VLESS 参数核验</a></li><li><a class="toc-link" href="#ios-dns-ondemand">五、iOS 专属调优：50MB 扩展内存墙治理、按需连接（On Demand）与 DNS 设置</a></li><li><a class="toc-link" href="#ios-troubleshooting">六、iPhone 闪断掉线、蜂窝 5G 异常及订阅更新失败排障方法</a></li><li><a class="toc-link" href="#ios-error-codes">七、iOS 客户端高频报错与系统现象对照速查表</a></li><li><a class="toc-link" href="#ios-update-security">八、App Store 更新、描述文件彻底清理与 iPhone 账号安全注意事项</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+        <h2 class="rail-title">当前系统相关教程</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/clients/">一级客户端教程中心</a><span>查看全平台六端软件选型与协议兼容矩阵</span></li><li class="rail-link-item"><a href="/clients/ipados/">iPadOS客户端手册</a><span>iPad 分屏办公、外接键鼠与随航协同教程</span></li><li class="rail-link-item"><a href="/clients/macos/">macOS客户端手册</a><span>Apple 生态全线 iCloud 规则同步对照</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">本系统推荐客户端</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#ios-selection">Shadowrocket（轻量高稳经典优选）</a><span>内存占用克制，完美适配 iOS 扩展严格内存上限</span></li><li class="rail-link-item"><a href="#ios-selection">Stash / Quantumult X / Loon</a><span>原生兼容 Mihomo 配置与现代复写/脚本生态</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关键配置与协议说明</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#ios-dns-ondemand">绕开 iOS 50MB 网络扩展内存崩溃红线</a><span>精简规则列表避免微信与后台切出闪断</span></li><li class="rail-link-item"><a href="#ios-dns-ondemand">按需连接（On Demand）与 Fake-IP</a><span>实现 Wi-Fi 与蜂窝流量切换无感自动接管</span></li><li class="rail-link-item"><a href="#ios-install-permissions">Apple ID 仅限 App Store 安全隔离规范</a><span>绝对不可在手机设置主 iCloud 登录他人共享号</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+        <h2 class="rail-title">常见故障与错码速查</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#ios-error-codes">iOS 高频系统错误与闪断速查表</a><span>内存超限重启、TLS 超时与 HTTP 403 订阅失效</span></li><li class="rail-link-item"><a href="#ios-troubleshooting">iPhone 断流与订阅拉取失败修复</a><span>iCloud 专用代理冲突排查与重置 VPN 描述文件</span></li><li class="rail-link-item"><a href="/knowledge/troubleshooting/">全链路网络故障排查树</a><span>排查移动蜂窝基站与落地节点故障</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联深度研究文章</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/dossier/ios-ipados-vpn-profile-and-battery/">D-18 · iOS/iPadOS 扩展内存墙与省电保活</a><span>深度拆解 NEPacketTunnelProvider 内存限制机理</span></li><li class="rail-link-item"><a href="/dossier/split-tunneling-geosite-rules-maintenance/">D-11 · 二进制规则集瘦身与分流优先级</a><span>为何过万行规则文本会让 iPhone 频繁闪断</span></li><li class="rail-link-item"><a href="/dossier/subscription-link-security-and-hygiene/">D-08 · 订阅链接安全与防泄漏守则</a><span>防止在公共扫码工具暴露付费订阅 URL</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联网络技术专题</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/tech/vless-compatibility/">VLESS 与 Reality 全端兼容矩阵</a><span>确认 Shadowrocket 与 Stash 支持 XTLS Vision</span></li><li class="rail-link-item"><a href="/tech/dns-diagnostics/">DNS 解析与防泄漏完全指南</a><span>iOS 下 DoH / Fake-IP 与系统原生网络协同</span></li><li class="rail-link-item"><a href="/tools/dnsleaktest/">DNSLeakTest 手机浏览器自检教程</a><span>在 Safari 验证 iPhone 是否存在运营商解析泄漏</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

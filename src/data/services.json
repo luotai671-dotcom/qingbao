@@ -1,0 +1,613 @@
+[
+  {
+    "id": "shandianshu",
+    "rank": 1,
+    "code_tag": "AIO-01",
+    "name": "闪电鼠",
+    "affiliate_url": "https://chenpin.shandianshuaff.com/#/?code=m28TvPVX",
+    "coupon": "sd88",
+    "coupon_note": "可用优惠码：sd88",
+    "starting_price": "8元/月",
+    "starting_price_num": 8,
+    "line_type": "IEPL+内网专线",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": true,
+    "price_band": "入门观察带（8元/月）",
+    "scenarios": ["低门槛入门体验", "日常网页与AI工具访问", "多平台VLESS客户端适配"],
+    "highlights": [
+      "起步价8元/月，处于全库最低试错价格带",
+      "标注采用IEPL与内网专线混合架构，并支持VLESS协议",
+      "提供公开可核验优惠码 sd88，适合首单或月付测试"
+    ],
+    "watchouts": [
+      "具体节点地区数量、晚高峰实测吞吐与退款细则未在公开简表披露，下单前需在官网条款页核对"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "本站重点观察的入门级混合专线服务商，8元/月起步并结合IEPL与内网专线架构，支持VLESS传输及优惠码 sd88。"
+  },
+  {
+    "id": "dalaoyun",
+    "rank": 2,
+    "code_tag": "AIO-02",
+    "name": "大佬云",
+    "affiliate_url": "https://chenpin01.dalaoyunaff.com/#/?code=GQ6CL6Km",
+    "coupon": "dly88",
+    "coupon_note": "可用优惠码：dly88",
+    "starting_price": "8元/月",
+    "starting_price_num": 8,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "入门观察带（8元/月）",
+    "scenarios": ["轻量化日常浏览", "多线路备用分流", "低成本IEPL架构试测"],
+    "highlights": [
+      "8元/月起步，属于入门预算友好档位",
+      "明确标注IEPL专线传输与VLESS协议支持",
+      "配备可复制优惠码 dly88，便于控制首月测试成本"
+    ],
+    "watchouts": [
+      "节点分布明细、各套餐流量配额与退款说明待购买前进一步核实"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "以8元/月入门定价切入的IEPL专线服务商，统一采用VLESS协议栈并提供优惠码 dly88。"
+  },
+  {
+    "id": "huanqiuti",
+    "rank": 3,
+    "code_tag": "AIO-03",
+    "name": "环球梯",
+    "affiliate_url": "https://chenpingan01.huanqiutiaff.com/#/?code=FGCcYdFo",
+    "coupon": "hq66",
+    "coupon_note": "可用优惠码：hq66",
+    "starting_price": "8元/月",
+    "starting_price_num": 8,
+    "line_type": "内网专线+IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "入门观察带（8元/月）",
+    "scenarios": ["混合专线入门测试", "移动端轻量代理", "跨区域资料检索"],
+    "highlights": [
+      "标注内网专线与IEPL组合线路，起步门槛8元/月",
+      "原生兼容主流VLESS内核客户端",
+      "提供优惠码 hq66，降低初次月付试用支出"
+    ],
+    "watchouts": [
+      "具体入口运营商节点、流媒体解锁覆盖范围及工单响应时效未提供公开数据"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "采用内网专线+IEPL架构的8元档服务商，支持VLESS协议并提供优惠码 hq66，适合作为多线路对比样本。"
+  },
+  {
+    "id": "yunjiexian",
+    "rank": 4,
+    "code_tag": "AIO-04",
+    "name": "云界线",
+    "affiliate_url": "https://chenpinga.yunjiexianaff.com/#/?code=rTCMGvQT",
+    "coupon": "yjx888",
+    "coupon_note": "可用优惠码：yjx888",
+    "starting_price": "8元/月",
+    "starting_price_num": 8,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "入门观察带（8元/月）",
+    "scenarios": ["学生与轻量办公", "VLESS协议兼容性测试", "低预算备用链路"],
+    "highlights": [
+      "8元/月起步定价，兼顾IEPL专线标识与VLESS协议",
+      "提供公开优惠码 yjx888",
+      "可作为入门预算带的横向比价参考对象"
+    ],
+    "watchouts": [
+      "高阶套餐流量阶梯、不限速条款及区域流媒体支持情况未披露，需在官方页面核对"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "定位8元/月起的中小流量入口，提供IEPL线路与VLESS传输支持，附带核验优惠码 yjx888。"
+  },
+  {
+    "id": "liulianyun",
+    "rank": 5,
+    "code_tag": "AIO-05",
+    "name": "榴莲云",
+    "affiliate_url": "https://chenpingan.liulianyunaff.com/#/?code=7pdjs9zt",
+    "coupon": "ll88",
+    "coupon_note": "可用优惠码：ll88",
+    "starting_price": "8元/月",
+    "starting_price_num": 8,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "入门观察带（8元/月）",
+    "scenarios": ["多端常规浏览", "低成本订阅验证", "备用线路冗余配置"],
+    "highlights": [
+      "入门价位8元/月，配置IEPL线路与VLESS协议",
+      "公开提供优惠码 ll88，支持快速结算测试",
+      "与多款开源Clash Meta / sing-box客户端兼容"
+    ],
+    "watchouts": [
+      "单月流量上限、节点在线率历史及审计规则未提供完整公开文档"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "8元起步档位中的IEPL服务商之一，支持VLESS协议并开放优惠码 ll88，适合轻量场景切入观察。"
+  },
+  {
+    "id": "shenxingjiasu",
+    "rank": 6,
+    "code_tag": "AIO-06",
+    "name": "神行加速",
+    "affiliate_url": "https://chenpingan01.shenxingaff.com/#/?code=RZ48f9wP",
+    "coupon": "sx0077",
+    "coupon_note": "可用优惠码：sx0077",
+    "starting_price": "8元/月",
+    "starting_price_num": 8,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "入门观察带（8元/月）",
+    "scenarios": ["入门级IEPL体验", "移动端常规访问", "低成本跨区检索"],
+    "highlights": [
+      "8元/月起售，提供IEPL专线与VLESS协议栈",
+      "具备公开优惠码 sx0077",
+      "在入门价格带中保持统一的专线技术标识"
+    ],
+    "watchouts": [
+      "未提供节点列表数量、并发设备限制及售后退款细则，建议先用月付检验"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "面向预算敏感用户的8元档IEPL服务商，采用VLESS协议并提供优惠码 sx0077。"
+  },
+  {
+    "id": "jilianyun",
+    "rank": 7,
+    "code_tag": "AIO-07",
+    "name": "极连云",
+    "affiliate_url": "https://haozevpn.jlyvipaff.com/#/?code=6h2TMD5b",
+    "coupon": "jly888",
+    "coupon_note": "可用优惠码：jly888",
+    "starting_price": "18元/月",
+    "starting_price_num": 18,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "中阶均衡带（15-18元/月）",
+    "scenarios": ["中阶稳定办公", "持续开发文档访问", "IEPL进阶带宽需求"],
+    "highlights": [
+      "定价位于18元/月的中阶均衡带，避开超低价拥挤区间",
+      "标注IEPL专线传输与VLESS协议支持",
+      "提供公开优惠码 jly888，可与中阶套餐配合核验"
+    ],
+    "watchouts": [
+      "具体套餐流量包、多终端同时在线数与流媒体解锁信息待核实"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "定位18元/月中阶均衡带的IEPL服务商，支持VLESS协议并提供优惠码 jly888。"
+  },
+  {
+    "id": "yinxingren",
+    "rank": 8,
+    "code_tag": "AIO-08",
+    "name": "隐形人",
+    "affiliate_url": "https://lw.invisibleaff.com/#/?code=8msgQBgl",
+    "coupon": "yxr888",
+    "coupon_note": "可用优惠码：yxr888",
+    "starting_price": "24元/月",
+    "starting_price_num": 24,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["IPLC电路稳定性需求", "高频远程协作与API调用", "对抖动较敏感的办公环境"],
+    "highlights": [
+      "明确标注IPLC专线架构，起步价24元/月",
+      "支持VLESS传输协议，贴合现代客户端内核",
+      "提供公开优惠码 yxr888"
+    ],
+    "watchouts": [
+      "IPLC电路具体落地区域、流量计费倍率与退款条款需在品牌页面确认"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "24元/月起步的IPLC专线品牌，支持VLESS协议并提供优惠码 yxr888，面向偏向专线电路的日常用户。"
+  },
+  {
+    "id": "guangnianti",
+    "rank": 9,
+    "code_tag": "AIO-09",
+    "name": "光年梯",
+    "affiliate_url": "https://gnt001.gntvipaff.cc/#/?code=rN3ybxa7",
+    "coupon": null,
+    "coupon_note": "未提供优惠码",
+    "starting_price": "15元/月",
+    "starting_price_num": 15,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "中阶均衡带（15-18元/月）",
+    "scenarios": ["15元档中阶日常访问", "技术资料与代码库同步", "多端VLESS环境部署"],
+    "highlights": [
+      "起步价15元/月，处于中阶性价比观察区间",
+      "采用IEPL专线架构并支持VLESS协议"
+    ],
+    "watchouts": [
+      "当前档案未收录可用优惠码，实际结算需按官网标准价计算；节点数与流量细则待核实"
+    ],
+    "unverified_fields": ["可用优惠码：未提供", "节点总数：待核实", "流量倍率规则：待核实"],
+    "summary": "15元/月起步的中阶IEPL专线服务商，支持VLESS协议，当前未提供额外优惠码。"
+  },
+  {
+    "id": "shanyue",
+    "rank": 10,
+    "code_tag": "AIO-10",
+    "name": "闪跃",
+    "affiliate_url": "https://koolykh88.flashleapaff.com/#/?code=vIqdvntr",
+    "coupon": "shanyue",
+    "coupon_note": "可用优惠码：shanyue",
+    "starting_price": "24元/月",
+    "starting_price_num": 24,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["中高预算IEPL用户", "多设备协同办公", "高优先级线路备用"],
+    "highlights": [
+      "定位24元/月高阶IEPL专线档位",
+      "支持VLESS传输协议与主流开源客户端",
+      "提供品牌同名优惠码 shanyue"
+    ],
+    "watchouts": [
+      "节点落地国家清单、峰值带宽说明与折扣周期限制需在官网核实"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "24元/月起步的高阶IEPL品牌，支持VLESS协议及优惠码 shanyue。"
+  },
+  {
+    "id": "sujie",
+    "rank": 11,
+    "code_tag": "AIO-11",
+    "name": "速界",
+    "affiliate_url": "https://pygllc.speedworldaff.cc/#/?code=ll8LjYBJ",
+    "coupon": "sujie80",
+    "coupon_note": "可用优惠码：sujie80",
+    "starting_price": "15元/月",
+    "starting_price_num": 15,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "中阶均衡带（15-18元/月）",
+    "scenarios": ["较低门槛体验IPLC电路", "日常开发与AI对话", "中阶稳定备用线路"],
+    "highlights": [
+      "在IPLC专线品牌中给出15元/月相对亲民的起步价",
+      "支持VLESS协议栈",
+      "公开提供优惠码 sujie80"
+    ],
+    "watchouts": [
+      "起步套餐流量配额、IPLC入口位置及多端连接限制未提供公开明细"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "15元/月起步的IPLC专线服务商，兼具中阶入门价格与VLESS支持，附带优惠码 sujie80。"
+  },
+  {
+    "id": "guangsuyun",
+    "rank": 12,
+    "code_tag": "AIO-12",
+    "name": "光速云",
+    "affiliate_url": "https://hu8jnfv.gsyvipaff.com/#/?code=vELLETdq",
+    "coupon": null,
+    "coupon_note": "无已提供优惠码",
+    "starting_price": "24元/月",
+    "starting_price_num": 24,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["IPLC高阶专线办公", "长连接与远程桌面", "多区域稳定路由需求"],
+    "highlights": [
+      "明确标注IPLC专线架构，起步价24元/月",
+      "支持VLESS传输协议"
+    ],
+    "watchouts": [
+      "官方当前无已提供优惠码，且具体套餐规格与退款细则未在公开简表披露"
+    ],
+    "unverified_fields": ["优惠码状态：无已提供优惠码", "节点总数：待核实", "设备并发上限：待核实"],
+    "summary": "24元/月起步的IPLC专线品牌，支持VLESS协议，当前档案标注为无已提供优惠码。"
+  },
+  {
+    "id": "kunpengjiasu",
+    "rank": 13,
+    "code_tag": "AIO-13",
+    "name": "鲲鹏加速",
+    "affiliate_url": "https://kunpengjiasu.com/#/register?code=oBWoiCcv",
+    "coupon": null,
+    "coupon_note": "未提供优惠码",
+    "starting_price": "15元/月",
+    "starting_price_num": 15,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "中阶均衡带（15-18元/月）",
+    "scenarios": ["15元档IPLC电路试测", "常规海外网页与文档", "多客户端VLESS接入"],
+    "highlights": [
+      "15元/月起即可切入IPLC专线架构",
+      "采用VLESS传输协议，兼容主流客户端生态"
+    ],
+    "watchouts": [
+      "未提供额外优惠码，节点地域数量、流量额度与客服支持方式待核实"
+    ],
+    "unverified_fields": ["可用优惠码：未提供", "节点总数：待核实", "流量倍率规则：待核实"],
+    "summary": "以15元/月起步提供IPLC专线的服务商，支持VLESS协议，当前未收录优惠码。"
+  },
+  {
+    "id": "feiv",
+    "rank": 14,
+    "code_tag": "AIO-14",
+    "name": "飞V",
+    "affiliate_url": "https://xz.flyvaff.com/#/?code=MfoDYZhb",
+    "coupon": "fly1111",
+    "coupon_note": "可用优惠码：fly1111",
+    "starting_price": "25元/月",
+    "starting_price_num": 25,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["高阶IEPL专线需求", "高频代码与云控制台操作", "中重度日常连接"],
+    "highlights": [
+      "25元/月起步的高阶IEPL专线配置",
+      "完整支持VLESS协议",
+      "提供公开优惠码 fly1111"
+    ],
+    "watchouts": [
+      "折扣适用周期及具体节点规模未在档案源披露，购买前需查阅官网方案页"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "25元/月起步的高阶IEPL专线服务商，采用VLESS协议并开放优惠码 fly1111。"
+  },
+  {
+    "id": "muguangjiasu",
+    "rank": 15,
+    "code_tag": "AIO-15",
+    "name": "暮光加速",
+    "affiliate_url": "https://njn.twilightaff.com/#/?code=AwUDlUfF",
+    "coupon": "mm88",
+    "coupon_note": "可用优惠码：mm88",
+    "starting_price": "20元/月",
+    "starting_price_num": 20,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["20元档IPLC日常主力", "跨区AI工具与学术检索", "低抖动办公场景"],
+    "highlights": [
+      "20元/月切入IPLC专线层，价格分布于高阶档下沿",
+      "支持VLESS传输协议",
+      "提供公开优惠码 mm88"
+    ],
+    "watchouts": [
+      "各档位可用流量、倍率系数及节点分布情况待进一步核实"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "20元/月起步的IPLC专线品牌，支持VLESS协议并配备优惠码 mm88。"
+  },
+  {
+    "id": "xingdaomeng",
+    "rank": 16,
+    "code_tag": "AIO-16",
+    "name": "星岛梦",
+    "affiliate_url": "https://rweqr.xdmttt4.click/#/?code=lSVhHFnY",
+    "coupon": null,
+    "coupon_note": "未提供优惠码",
+    "starting_price": "20元/月",
+    "starting_price_num": 20,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["20元档IPLC常规使用", "流媒体与日常检索", "VLESS客户端统一接入"],
+    "highlights": [
+      "标注IPLC专线与VLESS协议支持，起步定价20元/月",
+      "属于20元主力IPLC观察梯队成员"
+    ],
+    "watchouts": [
+      "未提供额外优惠码，且节点清单、在线率与退款机制需在品牌官网核验"
+    ],
+    "unverified_fields": ["可用优惠码：未提供", "节点总数：待核实", "流量倍率规则：待核实"],
+    "summary": "20元/月起步的IPLC专线服务商，支持VLESS协议，当前未提供优惠码。"
+  },
+  {
+    "id": "ermaoyun",
+    "rank": 17,
+    "code_tag": "AIO-17",
+    "name": "二猫云",
+    "affiliate_url": "https://server.ermaotztz3.homes/#/?code=Vf45aB7S",
+    "coupon": null,
+    "coupon_note": "未提供优惠码",
+    "starting_price": "25元/月",
+    "starting_price_num": 25,
+    "line_type": "IEPL",
+    "line_category": "iepl",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["高阶IEPL常规使用", "多端稳定连接", "中重度网页与开发访问"],
+    "highlights": [
+      "25元/月起步的IEPL专线方案",
+      "基于VLESS协议提供广泛客户端适配"
+    ],
+    "watchouts": [
+      "当前档案未提供优惠码，具体节点地区与套餐流量说明需在官网页面核查"
+    ],
+    "unverified_fields": ["可用优惠码：未提供", "节点总数：待核实", "设备并发上限：待核实"],
+    "summary": "25元/月起步的IEPL专线服务商，支持VLESS协议，当前未收录优惠码。"
+  },
+  {
+    "id": "lingdongyun",
+    "rank": 18,
+    "code_tag": "AIO-18",
+    "name": "灵动云",
+    "affiliate_url": "https://xv.lingdongaff.com/#/?code=o90hdEVFl",
+    "coupon": "ld888",
+    "coupon_note": "可用优惠码：ld888",
+    "starting_price": "20元/月",
+    "starting_price_num": 20,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["20元档IPLC日常连接", "多设备协作", "优惠码折扣试测"],
+    "highlights": [
+      "采用IPLC专线架构与VLESS协议，起步价20元/月",
+      "提供公开可复制优惠码 ld888"
+    ],
+    "watchouts": [
+      "套餐总流量、节点分布和售后规则暂未公开披露，购买前请确认适用条款"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "20元/月起步的IPLC专线品牌，支持VLESS传输并提供优惠码 ld888。"
+  },
+  {
+    "id": "bianyuanjiedian",
+    "rank": 19,
+    "code_tag": "AIO-19",
+    "name": "边缘节点",
+    "affiliate_url": "https://wep.edgenovaaff.com/#/?code=papME7sh",
+    "coupon": "xk808",
+    "coupon_note": "可用优惠码：xk808",
+    "starting_price": "22元/月",
+    "starting_price_num": 22,
+    "line_type": "未提供",
+    "line_category": "unverified",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["VLESS架构备用观测", "优惠码测试订阅", "需自行核实线路类型场景"],
+    "highlights": [
+      "起步价22元/月，明确支持VLESS传输协议",
+      "提供公开优惠码 xk808"
+    ],
+    "watchouts": [
+      "底层传输线路类型（IEPL/IPLC或公网中转）在当前数据源标注为「未提供」，必须进入官网进一步确认后再作主力选择"
+    ],
+    "unverified_fields": ["底层线路架构：未提供", "节点总数：待核实", "流量倍率规则：待核实"],
+    "summary": "22元/月起步并支持VLESS协议的建档服务商，提供优惠码 xk808，当前线路架构标注为未提供。"
+  },
+  {
+    "id": "langwang",
+    "rank": 20,
+    "code_tag": "AIO-20",
+    "name": "浪网",
+    "affiliate_url": "https://sa.wavenetaff.com/#/?code=SYKgKyc7",
+    "coupon": "lw888",
+    "coupon_note": "可用优惠码：lw888",
+    "starting_price": "30元/月",
+    "starting_price_num": 30,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["30元高门槛IPLC电路", "高预算稳定路由需求", "长周期稳定连接考察"],
+    "highlights": [
+      "全库最高起步价档位（30元/月）的IPLC专线品牌",
+      "支持VLESS协议，适配现代代理客户端",
+      "提供公开优惠码 lw888"
+    ],
+    "watchouts": [
+      "起步门槛较高，而对应流量配额与SLA细节仍待在官网套餐详情中核实"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "30元/月起步的高门槛IPLC专线品牌，支持VLESS协议并提供优惠码 lw888。"
+  },
+  {
+    "id": "tiziyun",
+    "rank": 21,
+    "code_tag": "AIO-21",
+    "name": "梯子云",
+    "affiliate_url": "https://hz.ladderaff.com/#/?code=F0toRraB",
+    "coupon": "2hy85",
+    "coupon_note": "可用优惠码：2hy85",
+    "starting_price": "25元/月",
+    "starting_price_num": 25,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["25元档IPLC日常连接", "常规办公与海外流媒体", "多终端分流部署"],
+    "highlights": [
+      "标注IPLC专线架构与VLESS协议，起步价25元/月",
+      "公开提供优惠码 2hy85"
+    ],
+    "watchouts": [
+      "节点区域分布、流量重置周期与退款策略未提供公开数据"
+    ],
+    "unverified_fields": ["节点总数：待核实", "流量倍率规则：待核实", "设备并发上限：待核实"],
+    "summary": "25元/月起步的IPLC专线服务商，支持VLESS协议并提供优惠码 2hy85。"
+  },
+  {
+    "id": "shunyun",
+    "rank": 22,
+    "code_tag": "AIO-22",
+    "name": "瞬云",
+    "affiliate_url": "https://ddd.jichang.best/#/register?code=weN73kGq",
+    "coupon": null,
+    "coupon_note": "未提供优惠码",
+    "starting_price": "20元/月",
+    "starting_price_num": 20,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["20元档IPLC线路", "日常开发者检索", "多端VLESS环境接入"],
+    "highlights": [
+      "20元/月起步，提供IPLC专线与VLESS协议支持",
+      "位于20元核心IPLC观察带"
+    ],
+    "watchouts": [
+      "未提供额外优惠码，套餐流量配额、在线设备数与条款细则需访问官网核对"
+    ],
+    "unverified_fields": ["可用优惠码：未提供", "节点总数：待核实", "设备并发上限：待核实"],
+    "summary": "20元/月起步的IPLC专线服务商，采用VLESS协议，当前未收录可用优惠码。"
+  },
+  {
+    "id": "yuntu",
+    "rank": 23,
+    "code_tag": "AIO-23",
+    "name": "云图",
+    "affiliate_url": "https://super.ytjcok.org/#/register?code=BKvuyYJI",
+    "coupon": null,
+    "coupon_note": "未提供优惠码",
+    "starting_price": "20元/月",
+    "starting_price_num": 20,
+    "line_type": "IPLC专线",
+    "line_category": "iplc",
+    "protocol": "VLESS",
+    "is_featured": false,
+    "price_band": "专线高阶带（20-30元/月）",
+    "scenarios": ["20元档IPLC专线连接", "日常跨境浏览与研究", "多系统客户端统一接入"],
+    "highlights": [
+      "20元/月起步定价，采用IPLC专线与VLESS协议",
+      "协议生态完整适配主流开源代理客户端"
+    ],
+    "watchouts": [
+      "未提供额外优惠码，具体节点地区分布及流量倍率规约待核实"
+    ],
+    "unverified_fields": ["可用优惠码：未提供", "节点总数：待核实", "流量倍率规则：待核实"],
+    "summary": "20元/月起步的IPLC专线服务商，支持VLESS传输协议，当前未收录公开优惠码。"
+  }
+]

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F4F1EB"/>
+  <rect x="40" y="40" width="1120" height="550" rx="16" fill="#FDFBF7" stroke="#DBD5CB" stroke-width="2"/>
+  <rect x="40" y="40" width="1120" height="14" rx="4" fill="#1F2124"/>
+  <rect x="90" y="108" width="220" height="36" rx="6" fill="#FBEBE4"/>
+  <text x="110" y="132" fill="#E04F22" font-family="monospace" font-size="18" font-weight="700">AIO // 23 BRANDS ARCHIVE</text>
+  <text x="90" y="235" fill="#1F2124" font-family="'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="64" font-weight="800">机场情报观察站</text>
+  <text x="90" y="295" fill="#645D72" font-family="monospace" font-size="24" font-weight="700" letter-spacing="2">AIRPORT INTELLIGENCE OBSERVATORY</text>
+  <text x="90" y="370" fill="#4B4D52" font-family="'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="28">23家服务商统一透明档案 · IEPL/IPLC专线与VLESS协议技术图谱</text>
+  <rect x="90" y="430" width="250" height="84" rx="10" fill="#EAE4DA"/>
+  <text x="114" y="466" fill="#645D72" font-family="sans-serif" font-size="18">起步价覆盖区间</text>
+  <text x="114" y="498" fill="#E04F22" font-family="monospace" font-size="26" font-weight="800">8元 — 30元/月</text>
+  <rect x="364" y="430" width="260" height="84" rx="10" fill="#EAE4DA"/>
+  <text x="388" y="466" fill="#645D72" font-family="sans-serif" font-size="18">核心研究问题档案</text>
+  <text x="388" y="498" fill="#1F2124" font-family="monospace" font-size="26" font-weight="800">20 篇独立原创</text>
+  <rect x="648" y="430" width="280" height="84" rx="10" fill="#EAE4DA"/>
+  <text x="672" y="466" fill="#645D72" font-family="sans-serif" font-size="18">全平台协议底座</text>
+  <text x="672" y="498" fill="#C6841E" font-family="monospace" font-size="26" font-weight="800">100% VLESS</text>
+  <circle cx="1015" cy="240" r="95" fill="#1F2124"/>
+  <circle cx="1015" cy="240" r="65" stroke="#C6841E" stroke-width="4" stroke-dasharray="10 7"/>
+  <circle cx="1015" cy="240" r="32" stroke="#F4F1EB" stroke-width="3.5"/>
+  <path d="M1015 240L1065 190" stroke="#E04F22" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="1015" cy="240" r="8" fill="#E04F22"/>
+  <circle cx="1065" cy="190" r="6" fill="#E04F22"/>
+  <text x="90" y="560" fill="#645D72" font-family="monospace" font-size="20">https://jichangqingbao.click</text>
+</svg>

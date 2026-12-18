@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机场选购指南：七项核查清单、优惠码核验与客户端实测流程 | 机场情报观察站</title>
+  <meta name="description" content="机场选购指南与机场购买指南全流程教程：涵盖预算分层与流量计算、优惠码验证与未披露条款核实、以及购买后DNS/WebRTC防泄漏与晚高峰验收操作步骤。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/airport-buying-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="机场选购指南：七项核查清单、优惠码核验与客户端实测流程 | 机场情报观察站">
+  <meta property="og:description" content="机场选购指南与机场购买指南全流程教程：涵盖预算分层与流量计算、优惠码验证与未披露条款核实、以及购买后DNS/WebRTC防泄漏与晚高峰验收操作步骤。">
+  <meta property="og:url" content="https://jichangqingbao.click/airport-buying-guide/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — 机场选购指南：七项核查清单、优惠码核验与客户端实测流程 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="机场选购指南：七项核查清单、优惠码核验与客户端实测流程 | 机场情报观察站">
+  <meta name="twitter:description" content="机场选购指南与机场购买指南全流程教程：涵盖预算分层与流量计算、优惠码验证与未披露条款核实、以及购买后DNS/WebRTC防泄漏与晚高峰验收操作步骤。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"机场选购指南：从预算分层、条款核验到购后实测的全流程方法","description":"机场选购指南与机场购买指南全流程教程：涵盖预算分层与流量计算、优惠码验证与未披露条款核实、以及购买后DNS/WebRTC防泄漏与晚高峰验收操作步骤。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/airport-buying-guide/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"机场选购指南","item":"https://jichangqingbao.click/airport-buying-guide/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么你们所有品牌购买按钮都要先写 `/go/<id>` 而不是直接展示官网网址？","acceptedAnswer":{"@type":"Answer","text":"采用站内 /go/<id> 服务端 302 跳转可以在后台完整保留每家品牌正确的推广与邀请参数（不篡改任何 code），同时在浏览器请求阶段附加 no-referrer 与 noindex 安全响应头，避免在文章正文和 HTML 源码中暴露长串参数，用户点击后无需任何二次弹窗即可直接抵达品牌官网。"}},{"@type":"Question","name":"如果买了一个月试用后发现部分节点在国内宽带下连不上，怎么快速排除是不是自己电脑的问题？","acceptedAnswer":{"@type":"Answer","text":"最简单的对比方法是把电脑或手机临时连到另一家运营商的手机 5G 热点重新测同一节点。如果切到 5G 热点瞬间恢复秒开，基本可定位是家庭宽带或路由器 DNS/第一跳路由的问题；如果换网依然全部超时，则可结合客户端错误日志提交官网工单。"}},{"@type":"Question","name":"刚买的机场套餐导入客户端后节点全部显示灰色或报错 `unsupported proxy type`，怎么办？","acceptedAnswer":{"@type":"Answer","text":"这 99% 是因为使用了已经停止更新的旧版 Clash 核心（例如早已停止维护的原版 Clash for Windows）导致不识别现代 VLESS 字段。卸载旧软件或升级内核，改用 Clash Verge Rev（Mihomo 内核）、最新版 v2rayN、sing-box 或 iOS 端新版 Shadowrocket 直接重导原生订阅即可立刻恢复。"}},{"@type":"Question","name":"买完后需要一直开着“全局代理（Global）”模式才安全吗？","acceptedAnswer":{"@type":"Answer","text":"日常不推荐长期开全局。全站推荐采用「规则分流（Rule）+ TUN 虚拟网卡 + 分流 DNS」方案：让国内网站与局域网设备走直连不消耗套餐流量也不拖慢加载，让境外业务及关键域名精准走代理隧道并防范 DNS 泄漏。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/buying-guide/" aria-current="page">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">机场选购指南</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">PILLAR // BUYING CHECKLIST</span>
+          <h1 class="page-title">机场选购指南：从预算分层、条款核验到购后实测的全流程方法</h1>
+          <p class="page-lead">买前检查三分钟，胜过买后踩坑一个月。本指南把全站 23 家服务商的公开参数与优惠代码汇总在同一页，梳理从预算设定到购后验收的标准操作流。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：机场情报观察站购前七项核查规范与全库 23 家优惠码数据库</span>
+            <span>最近更新：2026-12-18</span>
+            <span>预计阅读：8 分钟</span>
+          </div>
+        </header>
+
+        <section class="geo-direct-answer" id="geo-direct-answer">
+          <div class="geo-one-line-def">
+            <span class="geo-direct-answer-label">DEFINITION // 一句话定义</span>
+            <p>机场选购指南是将“需求定档、官网未披露条款核验、优惠码验证、月付试错及购后防泄漏自检”串联成标准化的购买操作流程。</p>
+          </div>
+          <div>
+            <span class="geo-direct-answer-label">DIRECT ANSWER // 核心直接回答</span>
+            <p>标准化的机场购买指南遵循“先预算定档 -&gt; 后官网核验四项核心条款 -&gt; 再小额月付配合客户端工具实测”三阶段闭环：首先框定 8元入门或 15–30元专线预算；其次进入官网亲自核对未在外部披露的流量配额、倍率系数、并发设备数与退款政策，输入优惠码核对实付金额；最后用现代 VLESS 客户端在晚高峰自测并通过 DNS/WebRTC 泄漏检测。</p>
+          </div>
+        </section>
+
+        <section class="section-block article-prose" id="buying-step1-budget-and-line">
+        <div class="section-head"><h2>一、买前定档阶段：按流量需求、设备并发与电路特征锁定候选名单</h2></div>
+        <p>打开<a href="/brands/">机场品牌档案</a>准备挑服务商前，最容易踩的坑是“盲目看别人在推哪家就买哪家”，完全忽略自己的带宽环境、每月总消耗与使用场景差异。科学的机场选购指南第一步应当先给自己填一张微型需求卡：<strong>（1）核心设备数量</strong>（是个人单手机+单笔记本，还是家中多台终端并行挂代理）；<strong>（2）主力流量属性</strong>（重文本/代码/AI 还是重高清流媒体缓存）；<strong>（3）心理月预算</strong>。</p><p>确定需求后，便可直接对照全库三大价格带筛出 2–3 家候选：追求入门低成本验证或冷备份的读者聚焦 8元/月 IEPL 阵营（例如配合 <code>sd88</code> 观察<a href="/brands/shandianshu/">闪电鼠</a>、或同步对比大佬云、环球梯、云界线、榴莲云、神行加速）；追求均衡预算与初阶专线选择的可看 15–18元档（光年梯、速界、鲲鹏加速、极连云）；对 SSH 运维、实时远程桌面或极稳长连接有硬需求的用户，则把目光放在 20–30元 IPLC/高阶 IEPL 区间（如隐形人、闪跃、光速云、暮光加速、飞V、浪网等）。若不确定两种线路差别，可先行浏览<a href="/iepl-iplc-guide/">IEPL与IPLC线路技术专题</a>。</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>购前核查对象</th><th>为什么必须进官网亲自核对</th><th>忽略后的常见后悔痛点</th></tr></thead><tbody><tr><td>基础流量 GB 与重置机制</td><td>外部仅收录最低月起步价，具体包含多少流量属未验证项</td><td>买入后才发现基础包流量太小，看几部高清视频即告罄</td></tr><tr><td>节点流量倍率细则</td><td>部分稀缺地区节点可能按 <code>1.5x</code> 或 <code>2x</code> 甚至更高倍率扣减</td><td>实际可用流量大打折扣，提前触发限速或断流</td></tr><tr><td>设备并发与 IP 限制</td><td>家庭共享路由器与个人单设备对在线 IP 数容忍口径不同</td><td>手机电脑与平板同时在线时被系统反复踢线</td></tr><tr><td>退款与账单周期规则</td><td>并非所有品牌均提供无条件退款，部分规定已用流超限不可退</td><td>盲目购买昂贵年付发现本地宽带不适配时无法退费</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="buying-step2-checkout-and-security">
+        <div class="section-head"><h2>二、结算核验阶段：优惠码真伪验证、邮箱隔离与隐私支付原则</h2></div>
+        <p>从观察站点击「官方购买」或「访问品牌官网」经由服务端 <code>/go/&lt;id&gt;</code> 跳转进入目标品牌官网后，结算前请务必执行以下三项安全与折扣验证动作：第一，若选中了下方优惠码清单里的 16 家有码品牌（如闪电鼠 <code>sd88</code>、环球梯 <code>hq66</code>、速界 <code>sujie80</code>、隐形人 <code>yxr888</code>、边缘节点 <code>xk808</code> 等），先在结账页输入框填入代码并查看“实付金额是否即时扣减”，确认它是首单折扣还是循环有效后再付款，而遇到光年梯、光速云等 7 家未提供外部代码品牌时则按官网实时价格比对；第二，<strong>坚持首单只买单月（月付）</strong>，把潜在试错成本锁定在最小一周期内；第三，<strong>实行账户密码与邮箱隔离</strong>，永远用单独编排的随机高强度密码注册机场面板，绝对不复用国内常用邮箱、社交软件或金融账号密码。详见<a href="/dossier/coupon-verification-and-unverified-claims/">优惠码核验实务与边界排查</a>。</p><p>第四项容易忽略的结算动作，则是明确核对账单页面的流量重置日期究竟是“自购买日起每 30 天顺延计算”，还是“每个自然月 1 日零点清零”——若遇上按自然月 1 日统一重置的计费逻辑而在本月 25 日下单，首月实际可用周期就会被压缩至不足一周，遇到此类规则应先联系客服确认按比例折算或择机下月初再行购买。</p>
+        <ul><li>检查页面确认实付金额、有效天数及周期单位，截图留存当次下单的条款说明页。</li><li>切勿通过来历不明的三方代购充值或合租拼车，订阅凭证混用会导致账户连带封禁或隐私泄露。</li><li>确认后台明确提供了标准的 Clash Meta / Mihomo、sing-box 或通用 VLESS 原生订阅入口。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="buying-step3-post-purchase-testing">
+        <div class="section-head"><h2>三、购后实操验收：六端导入、防泄漏检测与 7 天晚高峰检验</h2></div>
+        <p>完成单月订购并拿到官方原生订阅链接后，不要直接复制进旧版本遗留软件，而应按操作系统安装好最新维护分支的开源客户端——例如遵循<a href="/clients/windows/">Windows客户端手册</a>安装 Clash Verge Rev 或 v2rayN，遵循<a href="/clients/macos/">macOS客户端手册</a>或<a href="/clients/ios/">iOS客户端手册</a>完成 TUN/VPN 权限授予与订阅更新。</p><p>节点导入成功后，在头七天工作日晚上 <code>20:30–23:00</code> 高峰期间花几分钟跑通三项客观验线步骤：<strong>（1）用客户端与终端对主力节点做连续十次探测而非单点测速</strong>，观察是否存在大面积超时波动；<strong>（2）访问 <a href="/tools/ipinfo/">IPinfo.io 教程</a> 与 <a href="/tools/scamalytics/">Scamalytics 教程</a></strong>，核对实际落地国家及 IP 风险分是否符合自己的 AI 或学术站点要求；<strong>（3）打开 <a href="/tools/dnsleaktest/">DNSLeakTest 教程</a> 与 <a href="/tools/browserleaks/">BrowserLeaks 教程</a></strong>，确保不存在本地 DNS 解析泄漏或 WebRTC 公网 IP 穿透。确认三项全绿后再考虑长期留存或切换季付。</p><p>如果在上述七天实测期间不幸遇到某个地区节点持续超时或部分应用无法通过系统代理，不要盲目直接弃用或重装操作系统。先利用手机 5G 热点与家庭宽带做交叉对照定位究竟是本地路由器、DNS 策略还是远端入口问题，并确认桌面端在涉及命令行工具与 IDE 时是否开启了 TUN 虚拟网卡接管；只有当你同时确认换网、换新版客户端与直连对比后节点依然不可达时，才带着脱敏后的客户端错误日志与官网工单联系核实，或直接对照<a href="/knowledge/troubleshooting/">网络知识与故障排查</a>完成自查。</p>
+        <ul><li>购后第一时间导出或保存一份不含敏感个人信息的本地规则覆写模板，方便后续快速迁移设备。</li><li>定期留意订阅有效期和流量剩余进度，临近到期或换月节点前提前复盘实际消费曲线决定续费周期，不盲目囤积长期未核实套餐。</li></ul>
+        
+        
+        
+      </section>
+        <section class="section-block" id="coupon-verified-list">
+      <div class="section-head">
+        <h2>含公开优惠码品牌汇总（16 家）</h2>
+        <span class="section-sub">COUPONS AVAILABLE</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>档案号</th><th>品牌名称</th><th>起步价</th><th>线路标注</th><th>优惠码（点击复制）</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+                  <td><code>AIO-01</code></td>
+                  <td><a href="/brands/shandianshu/"><strong>闪电鼠</strong></a></td>
+                  <td>8元/月</td>
+                  <td>IEPL+内网专线</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="sd88">复制 sd88</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/shandianshu">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-02</code></td>
+                  <td><a href="/brands/dalaoyun/"><strong>大佬云</strong></a></td>
+                  <td>8元/月</td>
+                  <td>IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="dly88">复制 dly88</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/dalaoyun">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-03</code></td>
+                  <td><a href="/brands/huanqiuti/"><strong>环球梯</strong></a></td>
+                  <td>8元/月</td>
+                  <td>内网专线+IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="hq66">复制 hq66</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/huanqiuti">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-04</code></td>
+                  <td><a href="/brands/yunjiexian/"><strong>云界线</strong></a></td>
+                  <td>8元/月</td>
+                  <td>IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="yjx888">复制 yjx888</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/yunjiexian">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-05</code></td>
+                  <td><a href="/brands/liulianyun/"><strong>榴莲云</strong></a></td>
+                  <td>8元/月</td>
+                  <td>IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="ll88">复制 ll88</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/liulianyun">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-06</code></td>
+                  <td><a href="/brands/shenxingjiasu/"><strong>神行加速</strong></a></td>
+                  <td>8元/月</td>
+                  <td>IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="sx0077">复制 sx0077</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/shenxingjiasu">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-07</code></td>
+                  <td><a href="/brands/jilianyun/"><strong>极连云</strong></a></td>
+                  <td>18元/月</td>
+                  <td>IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="jly888">复制 jly888</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/jilianyun">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-08</code></td>
+                  <td><a href="/brands/yinxingren/"><strong>隐形人</strong></a></td>
+                  <td>24元/月</td>
+                  <td>IPLC专线</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="yxr888">复制 yxr888</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/yinxingren">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-10</code></td>
+                  <td><a href="/brands/shanyue/"><strong>闪跃</strong></a></td>
+                  <td>24元/月</td>
+                  <td>IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="shanyue">复制 shanyue</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/shanyue">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-11</code></td>
+                  <td><a href="/brands/sujie/"><strong>速界</strong></a></td>
+                  <td>15元/月</td>
+                  <td>IPLC专线</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="sujie80">复制 sujie80</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/sujie">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-14</code></td>
+                  <td><a href="/brands/feiv/"><strong>飞V</strong></a></td>
+                  <td>25元/月</td>
+                  <td>IEPL</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="fly1111">复制 fly1111</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/feiv">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-15</code></td>
+                  <td><a href="/brands/muguangjiasu/"><strong>暮光加速</strong></a></td>
+                  <td>20元/月</td>
+                  <td>IPLC专线</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="mm88">复制 mm88</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/muguangjiasu">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-18</code></td>
+                  <td><a href="/brands/lingdongyun/"><strong>灵动云</strong></a></td>
+                  <td>20元/月</td>
+                  <td>IPLC专线</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="ld888">复制 ld888</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/lingdongyun">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-19</code></td>
+                  <td><a href="/brands/bianyuanjiedian/"><strong>边缘节点</strong></a></td>
+                  <td>22元/月</td>
+                  <td>未提供</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="xk808">复制 xk808</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/bianyuanjiedian">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-20</code></td>
+                  <td><a href="/brands/langwang/"><strong>浪网</strong></a></td>
+                  <td>30元/月</td>
+                  <td>IPLC专线</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="lw888">复制 lw888</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/langwang">官方购买</a></td>
+                </tr><tr>
+                  <td><code>AIO-21</code></td>
+                  <td><a href="/brands/tiziyun/"><strong>梯子云</strong></a></td>
+                  <td>25元/月</td>
+                  <td>IPLC专线</td>
+                  <td><button type="button" class="btn btn-coupon" data-copy-coupon="2hy85">复制 2hy85</button></td>
+                  <td><a class="btn btn-sm btn-primary" href="/go/tiziyun">官方购买</a></td>
+                </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="section-block is-mist" id="coupon-unprovided-list">
+      <div class="section-head">
+        <h2>当前未提供外部优惠码品牌（7 家）</h2>
+        <span class="section-sub">STANDARD LIST PRICING</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>档案号</th><th>品牌名称</th><th>起步价</th><th>线路标注</th><th>优惠状态标注</th><th>直达</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+                  <td><code>AIO-09</code></td>
+                  <td><a href="/brands/guangnianti/"><strong>光年梯</strong></a></td>
+                  <td>15元/月</td>
+                  <td>IEPL</td>
+                  <td><span class="unverified-badge">未提供优惠码</span></td>
+                  <td><a class="btn btn-sm btn-outline" href="/go/guangnianti">访问品牌官网</a></td>
+                </tr><tr>
+                  <td><code>AIO-12</code></td>
+                  <td><a href="/brands/guangsuyun/"><strong>光速云</strong></a></td>
+                  <td>24元/月</td>
+                  <td>IPLC专线</td>
+                  <td><span class="unverified-badge">无已提供优惠码</span></td>
+                  <td><a class="btn btn-sm btn-outline" href="/go/guangsuyun">访问品牌官网</a></td>
+                </tr><tr>
+                  <td><code>AIO-13</code></td>
+                  <td><a href="/brands/kunpengjiasu/"><strong>鲲鹏加速</strong></a></td>
+                  <td>15元/月</td>
+                  <td>IPLC专线</td>
+                  <td><span class="unverified-badge">未提供优惠码</span></td>
+                  <td><a class="btn btn-sm btn-outline" href="/go/kunpengjiasu">访问品牌官网</a></td>
+                </tr><tr>
+                  <td><code>AIO-16</code></td>
+                  <td><a href="/brands/xingdaomeng/"><strong>星岛梦</strong></a></td>
+                  <td>20元/月</td>
+                  <td>IPLC专线</td>
+                  <td><span class="unverified-badge">未提供优惠码</span></td>
+                  <td><a class="btn btn-sm btn-outline" href="/go/xingdaomeng">访问品牌官网</a></td>
+                </tr><tr>
+                  <td><code>AIO-17</code></td>
+                  <td><a href="/brands/ermaoyun/"><strong>二猫云</strong></a></td>
+                  <td>25元/月</td>
+                  <td>IEPL</td>
+                  <td><span class="unverified-badge">未提供优惠码</span></td>
+                  <td><a class="btn btn-sm btn-outline" href="/go/ermaoyun">访问品牌官网</a></td>
+                </tr><tr>
+                  <td><code>AIO-22</code></td>
+                  <td><a href="/brands/shunyun/"><strong>瞬云</strong></a></td>
+                  <td>20元/月</td>
+                  <td>IPLC专线</td>
+                  <td><span class="unverified-badge">未提供优惠码</span></td>
+                  <td><a class="btn btn-sm btn-outline" href="/go/shunyun">访问品牌官网</a></td>
+                </tr><tr>
+                  <td><code>AIO-23</code></td>
+                  <td><a href="/brands/yuntu/"><strong>云图</strong></a></td>
+                  <td>20元/月</td>
+                  <td>IPLC专线</td>
+                  <td><span class="unverified-badge">未提供优惠码</span></td>
+                  <td><a class="btn btn-sm btn-outline" href="/go/yuntu">访问品牌官网</a></td>
+                </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+        <section class="section-block" id="geo-scenarios-glossary">
+          <div class="section-head">
+            <h2>适用场景、核心专业术语解释与相关实体关联</h2>
+            <span class="section-sub">GEO KNOWLEDGE CLUSTER</span>
+          </div>
+          <div class="portal-split-grid">
+            <div class="portal-pane">
+              <h3>典型适用场景清单</h3>
+              <ul>
+                <li>首次下单前的条款避坑检查：逐项核对流量重置日、节点倍率及官网退款政策边界。</li><li>16 家公开优惠码品牌结算验证：确认代码折扣比例并避免首单折扣误判为循环价。</li><li>购后 7 天晚高峰质量验收与 DNS / WebRTC 防泄漏安全闭环自检。</li>
+              </ul>
+            </div>
+            <div class="portal-pane">
+              <h3>核心专业术语速查</h3>
+              <dl class="geo-glossary-list">
+                <dt>按自然月 vs 购买日重置</dt><dd>按自然月 1 日统一重置的套餐若在月底下单，首周期可能出现可用天数被大幅压缩的情况。</dd><dt>设备并发上限</dt><dd>服务商允许同一账号同时挂载使用的独立客户端设备或不同公网出口 IP 数量限制。</dd><dt>规则分流（Rule）</dt><dd>仅让海外与特定域名走加密代理隧道、国内及局域网设备走直连的高效率运行模式。</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="geo-related-entities">
+            <span class="geo-entities-label">相关实体与专题直达：</span>
+            <a class="entity-chip" href="/dossier/coupon-verification-and-unverified-claims/">D-20 优惠码核验与选购清单</a><a class="entity-chip" href="/coupons/">品牌优惠码整理总表</a><a class="entity-chip" href="/tools/dnsleaktest/">DNSLeakTest 实操教程</a><a class="entity-chip" href="/tools/ipinfo/">IPinfo.io 归属查询教程</a><a class="entity-chip" href="/clients/windows/">Windows客户端手册</a>
+          </div>
+        </section>
+
+        <aside class="cta-callout" aria-label="入门参考方案入口">
+    <div class="cta-callout-copy">
+      <h3>入门对比参考：闪电鼠（8元/月 · IEPL+内网专线）</h3>
+      <p>支持 VLESS 协议，提供公开优惠码 <code>sd88</code>（具体月流量配额与并发上限以官网实时条款为准）。本站含合作披露直达入口，不额外增加购买费用。</p>
+    </div>
+    <div class="cta-callout-actions">
+      <a class="btn btn-sm btn-outline" href="/brands/shandianshu/">查看套餐</a>
+      <a class="btn btn-sm btn-primary" href="/go/shandianshu">官方购买</a>
+      <a class="btn btn-sm btn-dark" href="/go/shandianshu">访问品牌官网</a>
+    </div>
+  </aside>
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>为什么你们所有品牌购买按钮都要先写 `/go/&lt;id&gt;` 而不是直接展示官网网址？</h3>
+            <p>采用站内 <code>/go/&lt;id&gt;</code> 服务端 302 跳转可以在后台完整保留每家品牌正确的推广与邀请参数（不篡改任何 code），同时在浏览器请求阶段附加 <code>no-referrer</code> 与 <code>noindex</code> 安全响应头，避免在文章正文和 HTML 源码中暴露长串参数，用户点击后无需任何二次弹窗即可直接抵达品牌官网。</p>
+          </article><article class="faq-item">
+            <h3>如果买了一个月试用后发现部分节点在国内宽带下连不上，怎么快速排除是不是自己电脑的问题？</h3>
+            <p>最简单的对比方法是把电脑或手机临时连到另一家运营商的手机 5G 热点重新测同一节点。如果切到 5G 热点瞬间恢复秒开，基本可定位是家庭宽带或路由器 DNS/第一跳路由的问题；如果换网依然全部超时，则可结合客户端错误日志提交官网工单。</p>
+          </article><article class="faq-item">
+            <h3>刚买的机场套餐导入客户端后节点全部显示灰色或报错 `unsupported proxy type`，怎么办？</h3>
+            <p>这 99% 是因为使用了已经停止更新的旧版 Clash 核心（例如早已停止维护的原版 Clash for Windows）导致不识别现代 VLESS 字段。卸载旧软件或升级内核，改用 Clash Verge Rev（Mihomo 内核）、最新版 v2rayN、sing-box 或 iOS 端新版 Shadowrocket 直接重导原生订阅即可立刻恢复。</p>
+          </article><article class="faq-item">
+            <h3>买完后需要一直开着“全局代理（Global）”模式才安全吗？</h3>
+            <p>日常不推荐长期开全局。全站推荐采用「规则分流（Rule）+ TUN 虚拟网卡 + 分流 DNS」方案：让国内网站与局域网设备走直连不消耗套餐流量也不拖慢加载，让境外业务及关键域名精准走代理隧道并防范 DNS 泄漏。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#geo-direct-answer">核心问题简明答案</a></li><li><a class="toc-link" href="#buying-step1-budget-and-line">一、买前定档阶段：按流量需求、设备并发与电路特征锁定候选名单</a></li><li><a class="toc-link" href="#buying-step2-checkout-and-security">二、结算核验阶段：优惠码真伪验证、邮箱隔离与隐私支付原则</a></li><li><a class="toc-link" href="#buying-step3-post-purchase-testing">三、购后实操验收：六端导入、防泄漏检测与 7 天晚高峰检验</a></li><li><a class="toc-link" href="#coupon-verified-list">公开优惠码汇总</a></li><li><a class="toc-link" href="#geo-scenarios-glossary">适用场景、术语与实体</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/coupon-verification-and-unverified-claims/">D-20 · 机场优惠码使用注意事项与客观选型标准：面向2027的前瞻评估框架</a><span>采购与合规核验 · 9 分钟</span></li><li class="rail-link-item"><a href="/dossier/subscription-link-security-and-hygiene/">D-08 · 如何处理订阅更新失败与保护订阅链接安全？解析鉴权Token原理、常见超时根因与订阅重置流程</a><span>安全与风险边界 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/airport-recommendation/">机场推荐指南</a><span>按使用场景梳理五维推荐标准</span></li><li class="rail-link-item"><a href="/airport-price-comparison/">机场价格对比</a><span>对照全库23家起步价与性价比</span></li><li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室</a><span>购后检测 IP、DNS 与延迟丢包</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

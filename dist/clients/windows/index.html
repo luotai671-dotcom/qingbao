@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows 10/11 代理客户端完整教程：Clash Verge Rev/v2rayN 安装、Service Mode TUN、WSL2 与排障 | 机场情报观察站</title>
+  <meta name="description" content="面向 Windows 10/11 用户的完整客户端实操指南：Clash Verge Rev 与 v2rayN 选型、GitHub 校验安装、Service Mode TUN、UWP 回环与 WSL2、常见报错代码及彻底卸载规范。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/clients/windows/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="Windows 10/11 代理客户端完整教程：Clash Verge Rev/v2rayN 安装、Service Mode TUN、WSL2 与排障 | 机场情报观察站">
+  <meta property="og:description" content="面向 Windows 10/11 用户的完整客户端实操指南：Clash Verge Rev 与 v2rayN 选型、GitHub 校验安装、Service Mode TUN、UWP 回环与 WSL2、常见报错代码及彻底卸载规范。">
+  <meta property="og:url" content="https://jichangqingbao.click/clients/windows/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — Windows 10/11 代理客户端完整教程：Clash Verge Rev/v2rayN 安装、Service Mode TUN、WSL2 与排障 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Windows 10/11 代理客户端完整教程：Clash Verge Rev/v2rayN 安装、Service Mode TUN、WSL2 与排障 | 机场情报观察站">
+  <meta name="twitter:description" content="面向 Windows 10/11 用户的完整客户端实操指南：Clash Verge Rev 与 v2rayN 选型、GitHub 校验安装、Service Mode TUN、UWP 回环与 WSL2、常见报错代码及彻底卸载规范。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Windows客户端手册","description":"面向 Windows 10/11 用户的完整客户端实操指南：Clash Verge Rev 与 v2rayN 选型、GitHub 校验安装、Service Mode TUN、UWP 回环与 WSL2、常见报错代码及彻底卸载规范。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/clients/windows/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangqingbao.click/clients/"},{"@type":"ListItem","position":3,"name":"Windows客户端手册","item":"https://jichangqingbao.click/clients/windows/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Windows 上使用 Clash Verge Rev 开启 TUN 模式，每次开机都要点管理员权限弹窗吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。只要您在初始安装阶段通过「设置 → 服务模式（Service Mode）」成功安装并激活一次后台系统服务组件，日后日常重启电脑以普通权限进入桌面就能随时静默开关 TUN 虚拟网卡，不会每次弹出烦人的 UAC 授权提示。"}},{"@type":"Question","name":"更新订阅总是失败报错，但我不开任何开关也打不开机场官网怎么办？","acceptedAnswer":{"@type":"Answer","text":"如果服务商官网本身已被当前宽带解析干扰，切记不要一边开着早已失效的旧节点系统代理去点更新（会导致自己锁死自己）。可先在手机打开流量共享热点给电脑，或切换至机场内另一个仍可连通的备用节点开启代理后，再重新点击刷新订阅链接。"}},{"@type":"Question","name":"在连接公司内网专用 SSL VPN 办公期间，能同时开着代理客户端吗？","acceptedAnswer":{"@type":"Answer","text":"切忌在连着公司 VPN 时同时打开桌面客户端的 TUN 模式，因为双方都会往 Windows 系统底层写入默认网段路由规则，直接引发死锁掉线。需要同时查资料时，请关闭 TUN 仅保留轻量系统代理，或者在规则配置顶端把公司内网所有域名与私有 IP 段严格设为直连。"}},{"@type":"Question","name":"卸载了 Windows 代理软件之后突然整个电脑所有网页都打不开了，怎么立刻恢复？","acceptedAnswer":{"@type":"Answer","text":"这是在退出或卸载前忘了先关闭「系统代理」开关造成的残留。按下 Win + I 打开 Windows「设置 → 网络和 Internet → 代理」，把「手动设置代理 → 使用代理服务器」调回关闭并保存，无需重启即可秒级恢复国内全部联网。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/clients/windows/" aria-current="page">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/clients/">客户端教程中心</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Windows客户端手册</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">CLIENT MANUAL // WINDOWS 10 &amp; 11</span>
+          <h1 class="page-title">Windows客户端手册</h1>
+          <p class="page-lead">针对 Windows 10 与 Windows 11 桌面系统（含 UWP 沙箱及 WSL2 开发子系统），详尽拆解开源客户端选型校验、Service Mode TUN 虚拟网卡提权、VLESS/Reality 协议核对、系统代理残留清理及真实错误代码速查。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：开源客户端内核文档与六端差异化实操库</span>
+            <span>最近更新：2026-12-18</span>
+            <span>协议底座：23家品牌统一适用 VLESS · 11 分钟</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="/clients/">返回一级客户端教程中心</a>
+            <a class="btn btn-outline" href="/knowledge/troubleshooting/">五步故障排查决策树</a>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="win-selection">
+        <div class="section-head"><h2>一、Windows 客户端选型标准：弃用停更旧版，选用现代双核心</h2></div>
+        <p>在 Windows 桌面平台部署观察站收录的 23 家建档服务商之前，第一条安全与兼容铁律是<strong>彻底卸载并远离早已归档停更的老版 Clash for Windows（CFW）</strong>。老旧内核既无法解析现代 VLESS 协议与 XTLS Vision 流控，也不支持 Reality 无自签证书伪装，还可能潜藏未修复的历史安全漏洞。目前 Windows 10/11 环境下最可靠、持续活跃更新的开源客户端主要集中于以下两款：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>对比维度</th><th>Clash Verge Rev（综合主力推荐）</th><th>v2rayN（极客调试与双核切换推荐）</th></tr></thead><tbody><tr><td>内核引擎架构</td><td>内置活跃维护的 Mihomo（Clash Meta）内核</td><td>内置前端调度，支持随时切换 Xray-core 与 sing-box 双内核</td></tr><tr><td>23 家品牌 VLESS 兼容性</td><td>完整覆盖 100% VLESS、TLS/Reality、Vision 与现代订阅转换</td><td>直接读取原始 V2Ray/通用/JSON 订阅并支持逐节点细颗粒修改参数</td></tr><tr><td>界面体验与扩展机制</td><td>现代化分组卡片 UI，提供 Merge 与 JavaScript 全局脚本覆写</td><td>紧凑列表视图，响应迅速，支持高并发测真连接与批量路由规则导入</td></tr><tr><td>三层系统接管能力</td><td>内嵌 Service Mode（Windows 系统服务）实现无 UAC 弹窗开关 TUN</td><td>支持启用内置 TUN 模式并集成 UWP 应用回环解除小工具</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="win-install-permissions">
+        <div class="section-head"><h2>二、官方渠道校验下载、安装部署与 Windows 系统权限授权</h2></div>
+        <p>Windows 平台面临最大的安装风险来自国内搜索引擎广告位里伪装成“官方中文绿色站”的捆绑恶意安装包。任何包含广告驱动或要求关闭全部安全软件才能安装的程序均应立即丢弃。遵循以下步骤完成纯净部署与权限授予：</p>
+        
+        <ol class="step-list"><li>1. 从开源官方仓库获取原版包：访问软件作者的 GitHub Releases 页面，常规 64 位桌面 PC 选择对应 <code>x64-setup.exe</code> 安装包（ARM64 笔记本选 <code>arm64</code>），下载后可在 PowerShell 运行 <code>Get-FileHash &lt;安装包路径&gt; -Algorithm SHA256</code> 对照发布页校验摘要。</li><li>2. 完成目录安装与防火墙放行：双击运行安装程序，尽量安装在标准无中文空格路径；首次启动弹出「Windows Defender 防火墙已阻止部分功能」提示时，务必勾选专用与公用网络权限点击「允许访问」，避免本地监听端口被拦截。</li><li>3. 配置 Service Mode 系统权限：如需日后给终端或桌面编程软件开 TUN 网卡，打开 Clash Verge Rev 的「设置（Settings）」找到「服务模式（Service Mode）」右侧安装按钮，在系统弹出的用户账户控制（UAC）确认框中点击「是」授权安装后台服务组件（此后日常开关 TUN 便不再反复弹窗提权）。</li><li>4. 校准 Windows 系统时间同步：右键桌面右下角时间日期进入「调整日期和时间」，开启「自动设置时间」与「自动设置时区」并点一次立即同步，防止主板电池老化造成误差影响 TLS 安全握手。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="win-startup-ui">
+        <div class="section-head"><h2>三、Windows 首次启动初始化与主控面板功能分布认识</h2></div>
+        <p>首次运行客户端后，程序会在桌面右下角系统托盘生成一个驻留图标（若被折叠可点击任务栏向上小箭头拖出固定显示）。以 Clash Verge Rev 为例，左侧导航由上到下明确划分为「代理（Proxies）」「订阅（Profiles）」「连接（Connections）」「规则（Rules）」「日志（Logs）」「测试（Test）」与「设置（Settings）」。</p><p>初次打开后建议立刻进入「设置」完成三项基建检查：查看默认混合代理端口（Mixed Port，通常为 <code>7897</code>；v2rayN 默认 SOCKS/HTTP 通常分别为 <code>10808</code>、<code>10809</code>），确认本地无其他旧软件占用；按需勾选「开机自启」与「静默启动」；保持「系统代理」和「TUN 模式」暂处于关闭状态，待正式导入服务商订阅并核对完规则模式后再打开。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="win-import-protocol">
+        <div class="section-head"><h2>四、订阅导入流程、节点延迟筛选与 VLESS / Reality 协议核验</h2></div>
+        <p>观察站建档的 23 家服务商已全部支持 VLESS 协议传输。导入订阅与挑选节点时应当明确“面板复制适配格式 → 导入激活 → 手动锁组选线 → 核查协议参数”四步逻辑，避免直接把明文带密码 Token 的订阅网址发给不知名的网页转换器：</p>
+        
+        <ol class="step-list"><li>1. 在品牌官网面板复制正确订阅格式：登录已在 <a href="/brands/">品牌档案库</a> 选定的服务商控制面板，选择 <strong>Clash Meta / Mihomo</strong>（适配 Clash Verge Rev）或 <strong>V2Ray / 通用订阅</strong>（适配 v2rayN）一键复制链接。</li><li>2. 粘贴导入并检查流量额度回显：切回客户端「订阅（Profiles）」栏粘贴 URL 点击导入，成功后卡片会显示总流量及到期日；单击选中该卡片使其变成高亮激活配置。</li><li>3. 选择合适节点与锁定策略：切换到「代理（Proxies）」页，确认顶部出站运行模式设为 <strong>Rule（规则分流）</strong> 而非 Global；展开主力节点组执行延迟探测后，如工作涉及 ChatGPT、Claude 或在线协作，推荐用手动固定挑选单一可用区节点（如日本、新加坡或美国低抖动节点）而非高频自动跳组。</li><li>4. 核对 VLESS 与 Reality 协议参数：右键任意主力节点查看详情（或切入文本预览），确认 <code>type: vless</code>、<code>tls: true</code> 或带有 <code>reality-opts</code>（包含 <code>public-key</code>、<code>short-id</code>）以及浏览器指纹 <code>client-fingerprint</code> 均完整解析，无报错提示即可投入使用。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="win-dns-tun">
+        <div class="section-head"><h2>五、Windows DNS 防泄漏、Service Mode TUN 模式与 UWP/WSL2 高阶设置</h2></div>
+        <p>Windows 用户最常见的困惑是“为什么开了代理 Chrome 能上，PowerShell 里的 <code>git</code>/<code>pip</code>、Cursor 编辑器或微软商店应用（UWP）却报错连接超时”。根本原因在于 Windows 默认的「系统代理（IE/WinINET HTTP Proxy）」仅仅是一张发给浏览器等传统桌面程序的通知条，而系统底层命令行、微软商店沙箱隔离以及 WSL2 Linux 虚拟机压根不予理会。</p><p>针对不同工作流，建议按如下组合规范设置 DNS、TUN 与分流规则：第一，<strong>DNS 与浏览器协同</strong>——保持配置文件中内置 <code>Fake-IP</code> 模式与国内直连分流（详见 <a href="/tech/dns-diagnostics/">DNS诊断指南</a>），并进入 Edge / Chrome「隐私和安全」关闭冲突的“使用安全 DNS”，交由客户端统一精准分流；第二，<strong>按需开启 Service Mode + TUN</strong>——仅刷网页时用「系统代理」即可轻量低耗，只要开始写代码、跑终端包管理器或开原生 AI 客户端，请先关「系统代理」再打开「TUN 模式」，使三层虚拟网卡 Wintun 完整接管全域 TCP/UDP 流量；第三，<strong>UWP 与 WSL2 专向打通</strong>——若只开系统代理而微软应用商店断网，点开客户端内置「UWP 回环解除」勾选放行对应应用；Windows 11 运行 WSL2 建议直接在 <code>%USERPROFILE%\.wslconfig</code> 文件 <code>[wsl2]</code> 节下写入 <code>networkingMode=mirrored</code> 与 <code>autoProxy=true</code>，实现子系统无缝复用宿主机网络通道；第四，<strong>规则优先顺序</strong>——借助「全局扩展覆写」保持私有内网网段（<code>127.0.0.0/8</code>、<code>192.168.0.0/16</code>）与公司业务域名排在规则顶部直连（DIRECT），其下由 Geosite 负责域名精确识别，底部才轮到 GeoIP <code>no-resolve</code> 收尾。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="win-troubleshooting">
+        <div class="section-head"><h2>六、Windows 连接异常定位与订阅更新失败标准排查路径</h2></div>
+        <p>遇到 Windows 下“突然全网所有网站打不开”或“更新订阅一直失败报错”，切忌胡乱重装系统，按以下分层检查法可在两分钟内锁定根因：</p>
+        <ul><li>症状 1：软件异常闪退或强杀进程后，国内国外网页集体无法连接——这是系统代理开关遗留在注册表中未复位。按下 <code>Win + I</code> 打开系统「设置 → 网络和 Internet → 代理」，找到「手动设置代理 → 使用代理服务器」点击关闭即可瞬间恢复本地网络。</li><li>症状 2：Windows 大版本推送重启后，TUN 按钮一点就报错或变灰——系统网络驱动签名或服务权限在升级中被重置，进客户端设置点一次卸载 Service Mode，重启软件后重新安装服务组件。</li><li>症状 3：点击刷新订阅列表一直报 timeout 或 SSL 连接失败——首先排查是否因为“旧节点已过期却仍开着系统代理去更新自己”造成死锁，<strong>务必先临时关闭「系统代理」和「TUN」再用本地宽带直连点刷新订阅</strong>；若服务商官网主站确受本地解析阻断，切换为手机热点或换一条可用的备用节点开启代理再试刷新。</li><li>症状 4：网页通畅但终端工具报超时——打开 PowerShell 用 <code>curl.exe -v -x http://127.0.0.1:7897 https://www.google.com</code> 验证隧道自身是否健康，若直探通畅而直接 <code>curl</code> 不通，则证实终端未读代理，开启 TUN 或设好 <code>$env:HTTPS_PROXY</code> 即可（详见 <a href="/dossier/windows-client-tun-and-uwp-loopback/">D-15 研究档案</a>）。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="win-error-codes">
+        <div class="section-head"><h2>七、Windows 代理高频真实错误代码与系统日志速查表</h2></div>
+        <p>排障时直接读取浏览器提示或客户端「日志（Logs）」面板输出的关键字，能省去大量盲目试错时间：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>报错码 / 日志关键字</th><th>真实触发原因定位</th><th>对应解决动作</th></tr></thead><tbody><tr><td>ERR_PROXY_CONNECTION_FAILED (浏览器)</td><td>系统代理仍指向旧端口（如 7897/7890），但代理客户端已被关闭或崩溃退出</td><td>重新启动客户端，或在 Windows 网络代理设置中关闭手动代理开关</td></tr><tr><td>listen tcp ... bind: An attempt was made ... (WSAEACCES 10013)</td><td>预设本地混合端口与 Hyper-V/WSL 动态保留端口或另一旧进程冲突</td><td>进设置修改混合端口为冷门高位端口（如 17897），或排查 <code>netstat -ano</code></td></tr><tr><td>start TUN failed / Wintun adapter init error</td><td>未安装或未授权 Service Mode 服务组件，或被第三方杀毒安全管家强行拦截虚拟网卡驱动</td><td>以管理员身份重装 Service Mode 并将软件目录及 wintun.dll 加白放行</td></tr><tr><td>x509: certificate signed by unknown authority</td><td>公司内网审计防火墙、杀毒软件网页加密扫描或系统根证书异常篡改了 TLS 证书链</td><td>关闭第三方杀软 HTTPS 扫描功能并切离强劫持内网环境再测</td></tr><tr><td>HTTP 403 / 404 (订阅刷新报错)</td><td>服务商套餐已到期、用户在官网主动重置过订阅 Token 或复制了不完整的链接</td><td>登录服务商控制面板核实套餐到期状态并重新复制最新订阅 URL</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="win-update-security">
+        <div class="section-head"><h2>八、软件升级备份、彻底干净卸载与 Windows 端安全注意事项</h2></div>
+        <p>在日常运维与版本迭代时，Clash Verge Rev 与 v2rayN 均可在界面设置内查看最新内核或客户端发布版本号。建议每 1–2 个月随官方小版本更新同步升级 Mihomo / Xray 内核及 Geosite 规则集，升级或重装 Windows 前记得把个人编写好的全局扩展脚本或自定义域名分流清单单独备份。若日后决定彻底卸载软件，<strong>千万不要在客户端依然开启「系统代理」或「TUN」的状态下直接右键强杀并点击 Uninstall</strong>：标准卸载秩序是先在软件界面先后关闭 TUN 与系统代理、卸载 Service Mode 后台服务组件，最后再通过 Windows「设置 → 应用 → 已安装的应用」正常执行卸载，这样才不会留下断网注册表项。</p><p>安全性与长期维护建议最后重申三条底线：第一，严禁下载来历不明的一键整合包或网盘第三方汉化破解版；第二，绝不将含有真实订阅 Token 的 YAML/JSON 配置文件明文分享给他人或上传到开源仓库（防盗刷细节见 <a href="/dossier/subscription-link-security-and-hygiene/">D-08 专题</a>）；第三，不要在与企业内部 SSL VPN 同时连接期间硬开桌面 TUN 模式，两者抢夺系统路由表极易导致全部内外网瞬间失联。日常检测出口健康可随时打开站内 <a href="/tools/browserleaks/">BrowserLeaks</a> 与 <a href="/tools/dnsleaktest/">DNSLeakTest</a> 进行收尾确认。</p>
+        
+        
+        
+        
+      </section>
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>Windows 上使用 Clash Verge Rev 开启 TUN 模式，每次开机都要点管理员权限弹窗吗？</h3>
+            <p>不需要。只要您在初始安装阶段通过「设置 → 服务模式（Service Mode）」成功安装并激活一次后台系统服务组件，日后日常重启电脑以普通权限进入桌面就能随时静默开关 TUN 虚拟网卡，不会每次弹出烦人的 UAC 授权提示。</p>
+          </article><article class="faq-item">
+            <h3>更新订阅总是失败报错，但我不开任何开关也打不开机场官网怎么办？</h3>
+            <p>如果服务商官网本身已被当前宽带解析干扰，切记不要一边开着早已失效的旧节点系统代理去点更新（会导致自己锁死自己）。可先在手机打开流量共享热点给电脑，或切换至机场内另一个仍可连通的备用节点开启代理后，再重新点击刷新订阅链接。</p>
+          </article><article class="faq-item">
+            <h3>在连接公司内网专用 SSL VPN 办公期间，能同时开着代理客户端吗？</h3>
+            <p>切忌在连着公司 VPN 时同时打开桌面客户端的 <strong>TUN 模式</strong>，因为双方都会往 Windows 系统底层写入默认网段路由规则，直接引发死锁掉线。需要同时查资料时，请关闭 TUN 仅保留轻量系统代理，或者在规则配置顶端把公司内网所有域名与私有 IP 段严格设为直连。</p>
+          </article><article class="faq-item">
+            <h3>卸载了 Windows 代理软件之后突然整个电脑所有网页都打不开了，怎么立刻恢复？</h3>
+            <p>这是在退出或卸载前忘了先关闭「系统代理」开关造成的残留。按下 <code>Win + I</code> 打开 Windows「设置 → 网络和 Internet → 代理」，把「手动设置代理 → 使用代理服务器」调回关闭并保存，无需重启即可秒级恢复国内全部联网。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#win-selection">一、Windows 客户端选型标准：弃用停更旧版，选用现代双核心</a></li><li><a class="toc-link" href="#win-install-permissions">二、官方渠道校验下载、安装部署与 Windows 系统权限授权</a></li><li><a class="toc-link" href="#win-startup-ui">三、Windows 首次启动初始化与主控面板功能分布认识</a></li><li><a class="toc-link" href="#win-import-protocol">四、订阅导入流程、节点延迟筛选与 VLESS / Reality 协议核验</a></li><li><a class="toc-link" href="#win-dns-tun">五、Windows DNS 防泄漏、Service Mode TUN 模式与 UWP/WSL2 高阶设置</a></li><li><a class="toc-link" href="#win-troubleshooting">六、Windows 连接异常定位与订阅更新失败标准排查路径</a></li><li><a class="toc-link" href="#win-error-codes">七、Windows 代理高频真实错误代码与系统日志速查表</a></li><li><a class="toc-link" href="#win-update-security">八、软件升级备份、彻底干净卸载与 Windows 端安全注意事项</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+        <h2 class="rail-title">当前系统相关教程</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/clients/">一级客户端教程中心</a><span>查看全平台六端软件内核与模式对照总表</span></li><li class="rail-link-item"><a href="/clients/macos/">macOS客户端手册</a><span>苹果桌面端跨平台权限与休眠策略对照</span></li><li class="rail-link-item"><a href="/clients/linux/">Linux客户端手册</a><span>WSL2 内部或原生 Linux 守护进程部署</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">本系统推荐客户端</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#win-selection">Clash Verge Rev（Mihomo 核心）</a><span>现代卡片 UI 与一键 Service Mode，日常与办公首选</span></li><li class="rail-link-item"><a href="#win-selection">v2rayN（Xray / sing-box 双核）</a><span>轻量表格界面，适合极客批量测速与底层参数微调</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关键配置与协议说明</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#win-dns-tun">Service Mode TUN、UWP 与 WSL2 设置</a><span>打通终端、Microsoft Store 与 Docker/WSL2</span></li><li class="rail-link-item"><a href="#win-dns-tun">Fake-IP 解析与 Geosite 分流覆写</a><span>兼顾低延迟与防 DNS 泄漏规范</span></li><li class="rail-link-item"><a href="#win-import-protocol">VLESS 与 Reality 参数核验</a><span>确保 23 家服务商协议与流控准确无误</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+        <h2 class="rail-title">常见故障与错码速查</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#win-error-codes">Windows 常见错误代码速查表</a><span>ERR_PROXY_CONNECTION_FAILED 与 10013 端口冲突</span></li><li class="rail-link-item"><a href="#win-troubleshooting">异常退出断网与订阅拉取失败修复</a><span>手工清代理与内核重启排查流程</span></li><li class="rail-link-item"><a href="/knowledge/troubleshooting/">全链路网络故障排查树</a><span>隔离本地宽带与远端线路瓶径</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联深度研究文章</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/dossier/windows-client-tun-and-uwp-loopback/">D-15 · Windows TUN、UWP 回环与 WSL2</a><span>Windows 底层隔离限制与子系统互通深解</span></li><li class="rail-link-item"><a href="/dossier/tun-mode-vs-system-proxy-architecture/">D-10 · TUN 模式与系统 HTTP 代理对比</a><span>浏览器通畅但命令行及 IDE 超时的原因</span></li><li class="rail-link-item"><a href="/dossier/subscription-link-security-and-hygiene/">D-08 · 订阅链接 Token 安全与防盗刷卫生</a><span>避免订阅 URL 外泄导致流量异常耗尽</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联网络技术专题</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/tech/vless-compatibility/">VLESS 与 Reality 全平台兼容矩阵</a><span>告别停更旧版 Clash for Windows 迁移指南</span></li><li class="rail-link-item"><a href="/tech/dns-diagnostics/">DNS 解析与防泄漏完全指南</a><span>Windows 本地 DNS 缓存与浏览器安全 DNS 协同</span></li><li class="rail-link-item"><a href="/tools/fault-diagnosis/">故障诊断工具与 curl 实测方法</a><span>PowerShell 下直探本地代理混合端口</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

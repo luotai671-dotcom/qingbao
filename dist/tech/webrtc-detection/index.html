@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebRTC检测原理与防真实IP泄漏修复指南 | 机场情报观察站</title>
+  <meta name="description" content="剖析Chrome/Edge/Firefox浏览器WebRTC STUN请求绕过系统HTTP代理导致真实公网与内网IP暴露的底层原理，并提供检测验证与修复实操。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/tech/webrtc-detection/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="WebRTC检测原理与防真实IP泄漏修复指南 | 机场情报观察站">
+  <meta property="og:description" content="剖析Chrome/Edge/Firefox浏览器WebRTC STUN请求绕过系统HTTP代理导致真实公网与内网IP暴露的底层原理，并提供检测验证与修复实操。">
+  <meta property="og:url" content="https://jichangqingbao.click/tech/webrtc-detection/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — WebRTC检测原理与防真实IP泄漏修复指南 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WebRTC检测原理与防真实IP泄漏修复指南 | 机场情报观察站">
+  <meta name="twitter:description" content="剖析Chrome/Edge/Firefox浏览器WebRTC STUN请求绕过系统HTTP代理导致真实公网与内网IP暴露的底层原理，并提供检测验证与修复实操。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"WebRTC检测与防泄漏实务：浏览器实时通信为什么会暴露本地与真实出口IP？","description":"剖析Chrome/Edge/Firefox浏览器WebRTC STUN请求绕过系统HTTP代理导致真实公网与内网IP暴露的底层原理，并提供检测验证与修复实操。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/tech/webrtc-detection/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"DNS与路由诊断","item":"https://jichangqingbao.click/tech/dns-diagnostics/"},{"@type":"ListItem","position":3,"name":"WebRTC检测与防泄漏实务：浏览器实时通信为什么会暴露本地与真实出口IP？","item":"https://jichangqingbao.click/tech/webrtc-detection/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如果我开了防 WebRTC 泄漏或者禁用了非代理 UDP，会影响平时看 YouTube 和用 ChatGPT 吗？","acceptedAnswer":{"@type":"Answer","text":"完全不会影响常规网页、流媒体播放和文字 AI 平台对话。YouTube、Netflix 和 ChatGPT 网页版主要基于标准的 HTTP/HTTPS/QUIC 协议传输，不使用 WebRTC P2P 穿透。只有基于浏览器直接进行的多人在线视频会议（如 Google Meet、Discord 网页版）才依赖 WebRTC。"}},{"@type":"Question","name":"为什么在 BrowserLeaks 上看到一个类似 `xxxxxxxx-xxxx.local` 的长字符串，这是泄漏了吗？","acceptedAnswer":{"@type":"Answer","text":"不是泄漏。为了防止网页随意探测用户局域网内网真实 IP（如 192.168.1.100），现代 Chrome、Safari 和 Edge 均启用了 mDNS 匿名化保护，把本地内网地址替换成临时的随机 .local UUID 字符串返回给网页，外部无法据此反推你的真实地址。"}},{"@type":"Question","name":"我开了客户端的 TUN 模式，为什么 WebRTC 检测还是显示了真实公网 IP？","acceptedAnswer":{"@type":"Answer","text":"常见原因有两个：第一，检查节点配置文件里的 udp 字段是不是被写成了 false，若代理服务器禁止 UDP 转发而你的代理规则在 UDP 失败时设置了静默回退（Fallback）直连，UDP 包就可能从物理网卡溜出去；第二，检查是否开启了局部局域网直连或系统 IPv6 未被 TUN 虚拟网卡正确接管。"}},{"@type":"Question","name":"手机端（iOS / Android）打开代理后也存在 WebRTC 泄漏风险吗？","acceptedAnswer":{"@type":"Answer","text":"移动端因为没有传统桌面式的“系统 HTTP 代理绕过”问题，所有正规客户端（Shadowrocket、CMFA、sing-box）默认通过系统的 VPN 扩展全栈接管整机网络包，泄漏概率相对桌面“仅开系统代理”低很多，但若使用了双栈 IPv6 或特定节点禁用 UDP，依然值得用手机浏览器测一次确认。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/tech/dns-diagnostics/" aria-current="page">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/tech/dns-diagnostics/">DNS与路由诊断</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">T-08</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">T-08 // DNS与路由诊断</span>
+          <h1 class="page-title">WebRTC检测与防泄漏实务：浏览器实时通信为什么会暴露本地与真实出口IP？</h1>
+          <p class="page-lead">解释浏览器 WebRTC STUN/ICE 穿透机制如何在开启系统代理后依然旁路泄露本机真实内网或公网 IP，给出跨浏览器安全验证与客户端 TUN 封堵办法。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：网络传输与协议工程档案</span>
+            <span>最近更新：2026-12-18</span>
+            <span>阅读时长：7 分钟</span>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="webrtc-stun-bypass">
+        <div class="section-head"><h2>一、WebRTC 的 STUN 穿透机制：为什么网页能跳过 HTTP 代理看见真实网卡</h2></div>
+        <p>在现代 Web 技术体系中，WebRTC（Web Real-Time Communication）最初是为了让浏览器无需安装插件即可直接进行音视频通话、屏幕共享与点对点（P2P）文件传输而设计的标准协议。为了帮通信双方在复杂的家庭路由器 NAT 防火墙后面找到彼此的直连路径，浏览器会通过 ICE 框架向公网上的 <strong>STUN / TURN 服务器</strong> 发送轻量级的 UDP 探测请求，以探明本机所在的局域网内网地址以及上游宽带分配的公网出口地址。</p><p>安全隐患恰恰出在“系统 HTTP 代理的覆盖盲区”上：许多用户日常只开启了客户端的“系统代理（System Proxy）”开关，而系统代理主要只对浏览器的 HTTP/HTTPS TCP 网页请求生效。当网页里的 JavaScript 脚本静默发起一条基于 UDP 的 WebRTC STUN 探针请求时，不少默认配置下的桌面浏览器会直接绕开系统 HTTP 代理设置，径直通过电脑本地物理网卡将探测包发向公网。结果就是：网页明明显示的是经过节点伪装的地区 IP，而 WebRTC 检测区却赫然打印出了你家里宽带的真实公网 IPv4、IPv6 或局域网内网网卡地址，在严格的风控平台或匿名评估场景下瞬间暴露真实位置。</p><p>对于日常需要注册跨境账号、开展海外独立站运维或者对地区环境一致性极其敏感的人群来说，这种“表面上网页 IP 在日本或美国，暗地里 WebRTC 却喊出了国内城市真实宽带地址”的不一致信号，几乎等于主动向目标风控系统递交矛盾证据，极易导致验证码连环拦截甚至直接判定环境异常。理解并封堵这一旁路漏洞，已经成为现代安全跨网配置中不可跳过的基础功课；哪怕仅用于日常查资料，保持传输出口与探测口径一致也能大幅减少各类安全网关误伤。</p><p>除了桌面浏览器的 ICE 候选收集外，部分基于 Chromium 内核构建的桌面跨平台客户端、在线视频会议网页版或集成嵌入式视图的工具同样会调用 WebRTC 媒体栈。因此排查时不仅要在常规浏览器打开检测页面，还需区分系统代理模式与完整虚拟网卡（TUN）模式在拦截局部 UDP STUN 请求上的能力差异。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="browserleaks-audit-steps">
+        <div class="section-head"><h2>二、利用专业检测工具现场验证是否存在 WebRTC 暴露</h2></div>
+        <p>验证自己的浏览环境是否存在上述旁路暴露非常简单，不需要任何编程知识，只需借助站内收录的 <a href="/tools/browserleaks/">BrowserLeaks WebRTC 专项工具</a>按以下三步对比即可看清底细。测试时建议分别对比“仅开系统代理”和“开启 TUN 虚拟网卡”两种状态下的输出表格，就能直观理解网络层接管的必要性：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>检测状态输出</th><th>IP 类型含义</th><th>安全评估与对应处境</th></tr></thead><tbody><tr><td>仅显示节点出口公网 IP 或完全无候选地址</td><td>完全经由安全隧道出口或已受策略限制</td><td>暴露风险极低，适合对出口一致性要求高的工作流</td></tr><tr><td>同时出现 <code>mDNS</code> 随机 <code>.local</code> 主机名</td><td>现代浏览器隐私保护机制生成的本地匿名替代名</td><td>属于正常隐私防护行为，不会暴露真实内网 IP 段</td></tr><tr><td>打印出国内家庭宽带真实公网 IPv4 / IPv6</td><td>UDP STUN 流量绕过了系统 HTTP 代理直出物理网卡</td><td>存在明确 WebRTC 泄漏，极易引发风控区域不一致拦截</td></tr><tr><td>列出 <code>192.168.x.x</code> 或 <code>10.x.x.x</code> 明文内网地址</td><td>浏览器直接暴露了局域网私有网卡拓扑</td><td>建议收紧浏览器媒体策略或开启现代 mDNS 匿名化</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="three-ways-to-fix-webrtc">
+        <div class="section-head"><h2>三、三层防泄漏实操：从 TUN 接管、策略限制到浏览器原生调整</h2></div>
+        <p>一旦确认当前环境存在 WebRTC 真实公网 IP 泄漏，切勿盲目把问题归咎于机场节点，因为服务端根本没有收到那条绕出去的 UDP 探测包。如果因为业务风控要求必须实现浏览器零暴露，甚至在日常切换浏览器或升级新系统后也应复跑一次验证；解决这一问题应优先在端侧建立完整阻断或全栈接管：</p>
+        <ul><li>方法一（最彻底的架构解法）：在桌面端客户端开启 <strong>TUN 虚拟网卡模式</strong>，并在订阅允许的前提下确认节点已打开 UDP 转发（<code>udp: true</code>）。因为 TUN 工作在 L3 网络层，浏览器发出的所有 UDP STUN 探测包也会被虚拟网卡一并拦截，要么按规则走远端节点返回节点公网 IP，要么被拒绝直出，彻底消除物理网卡偷跑。</li><li>方法二（针对仅用系统代理的浏览器调优）：在 Chrome 或 Edge 中可在地址栏检查策略设置（或搭配受信任开源隐私扩展将 WebRTC IP 处理策略设为 <code>Disable Non-Proxied UDP</code>，即强制仅允许经由代理通道的 UDP，禁止直连非代理物理网卡发起探测）。需要强调的是，即便开启了浏览器策略限制，那些脱离浏览器独立运行的桌面通讯或会议客户端依然需要依赖操作系统层面的 TUN 接管才能全面隔离。</li><li>方法三（Firefox 原生精细控制）：Firefox 浏览器用户在 <code>about:config</code> 高级首选项中可检查 <code>media.peerconnection.ice.proxy_only_if_behind_proxy</code> 设为 <code>true</code>，要求一旦存在系统代理就绝对禁止通过本地物理接口建立 ICE 穿透连接；如日常完全不需要网页语音视频会议，甚至可直接调整相应开关以换取最高隐私安全度。平时切换任何新节点或重装系统浏览器后，都养成花十秒钟复测一次的好习惯；若涉及在线多账号管理，确保每个工作环境独立开启 TUN 全栈接管后再次通过 BrowserLeaks 确认 <code>Public IP</code> 与实际出口完全一致。同时对于需要调用海外浏览器扩展或自动化测试的开发者来说，提前排查好无头浏览器与隔离 Profile 内的 STUN 出站行为，能够从源头消除跨国请求风控异常与定位偏差。</li></ul>
+        
+        
+        
+      </section>
+        
+        <section class="section-block" id="tech-related-cluster">
+      <div class="section-head">
+        <h2>关联技术专题与上下游知识延伸</h2>
+        <span class="section-sub">RELATED TECH ARTICLES</span>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="/tech/dns-diagnostics/">
+              <strong>DNS解析与防泄漏完全指南：污染链路原理、Fake-IP/Redir-Host取舍与DoH协同</strong>
+              <span>深入追踪代理环境下的每一跳 DNS 查询去向，彻底对比 Fake-IP 与 Redir-Host 的性能及兼容差异，并提供防止本地 UDP 53 泄漏的完整检测方案。</span>
+            </a><a class="hub-card" href="/tech/ipv4-vs-ipv6/">
+              <strong>IPv4与IPv6双栈网络协同指南：开启IPv6为什么有时反而变慢？分流与禁用策略解析</strong>
+              <span>讲透国内家庭宽带全面普及 IPv6 后带来的代理双栈冲突：Happy Eyeballs 抢先直连泄漏、半吊子隧道超时以及客户端 `ipv6` 开关的科学取舍。</span>
+            </a><a class="hub-card" href="/iepl-iplc-guide/">
+              <strong>IEPL与IPLC线路技术专题：二层专线与点对点电路原理及选型对照</strong>
+              <span>系统对比 IEPL 与 IPLC 的二层传输机制、价格分布与三段式验证法。</span>
+            </a><a class="hub-card" href="/tech/vless-reality/">
+              <strong>VLESS与Reality技术：全平台协议支持矩阵与现代客户端指南</strong>
+              <span>梳理 23 家统一支持的 VLESS 与 Reality 协议栈和兼容客户端。</span>
+            </a>
+      </div>
+    </section>
+        
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>如果我开了防 WebRTC 泄漏或者禁用了非代理 UDP，会影响平时看 YouTube 和用 ChatGPT 吗？</h3>
+            <p>完全不会影响常规网页、流媒体播放和文字 AI 平台对话。YouTube、Netflix 和 ChatGPT 网页版主要基于标准的 HTTP/HTTPS/QUIC 协议传输，不使用 WebRTC P2P 穿透。只有基于浏览器直接进行的多人在线视频会议（如 Google Meet、Discord 网页版）才依赖 WebRTC。</p>
+          </article><article class="faq-item">
+            <h3>为什么在 BrowserLeaks 上看到一个类似 `xxxxxxxx-xxxx.local` 的长字符串，这是泄漏了吗？</h3>
+            <p>不是泄漏。为了防止网页随意探测用户局域网内网真实 IP（如 <code>192.168.1.100</code>），现代 Chrome、Safari 和 Edge 均启用了 mDNS 匿名化保护，把本地内网地址替换成临时的随机 <code>.local</code> UUID 字符串返回给网页，外部无法据此反推你的真实地址。</p>
+          </article><article class="faq-item">
+            <h3>我开了客户端的 TUN 模式，为什么 WebRTC 检测还是显示了真实公网 IP？</h3>
+            <p>常见原因有两个：第一，检查节点配置文件里的 <code>udp</code> 字段是不是被写成了 <code>false</code>，若代理服务器禁止 UDP 转发而你的代理规则在 UDP 失败时设置了静默回退（Fallback）直连，UDP 包就可能从物理网卡溜出去；第二，检查是否开启了局部局域网直连或系统 IPv6 未被 TUN 虚拟网卡正确接管。</p>
+          </article><article class="faq-item">
+            <h3>手机端（iOS / Android）打开代理后也存在 WebRTC 泄漏风险吗？</h3>
+            <p>移动端因为没有传统桌面式的“系统 HTTP 代理绕过”问题，所有正规客户端（Shadowrocket、CMFA、sing-box）默认通过系统的 VPN 扩展全栈接管整机网络包，泄漏概率相对桌面“仅开系统代理”低很多，但若使用了双栈 IPv6 或特定节点禁用 UDP，依然值得用手机浏览器测一次确认。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#webrtc-stun-bypass">一、WebRTC 的 STUN 穿透机制：为什么网页能跳过 HTTP 代理看见真实网卡</a></li><li><a class="toc-link" href="#browserleaks-audit-steps">二、利用专业检测工具现场验证是否存在 WebRTC 暴露</a></li><li><a class="toc-link" href="#three-ways-to-fix-webrtc">三、三层防泄漏实操：从 TUN 接管、策略限制到浏览器原生调整</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/dns-diagnostics/">T-07 · DNS解析与防泄漏完全指南：污染链路原理、Fake-IP/Redir-Host取舍与DoH协同</a><span>DNS与路由诊断 · 7 分钟</span></li><li class="rail-link-item"><a href="/tech/ipv4-vs-ipv6/">T-09 · IPv4与IPv6双栈网络协同指南：开启IPv6为什么有时反而变慢？分流与禁用策略解析</a><span>DNS与路由诊断 · 7 分钟</span></li><li class="rail-link-item"><a href="/dossier/tun-mode-vs-system-proxy-architecture/">D-10 · 如何选择跨平台客户端与工作模式？TUN虚拟网卡接管与系统HTTP代理深度对比及应用场景</a><span>客户端与路由 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/iepl-vs-iplc/">IEPL与IPLC差异对比</a><span>两类专线成本与负载边界对比</span></li><li class="rail-link-item"><a href="/tech/vless-reality/">VLESS与Reality专题</a><span>现代协议栈与兼容性清单</span></li><li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室</a><span>使用延迟、路由与防泄漏工具</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

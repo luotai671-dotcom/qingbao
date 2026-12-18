@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPadOS 代理客户端完全教程（Stash / Shadowrocket）：台前调度分屏、iCloud同步与随航保护 | 机场情报观察站</title>
+  <meta name="description" content="面向 iPad Pro / Air / Mini 移动办公场景：横屏多栏客户端选型、台前调度与分屏多任务流量接管、iCloud 规则跨 Mac 同步、随航与隔空投送白名单及错码排查。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/clients/ipados/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="iPadOS 代理客户端完全教程（Stash / Shadowrocket）：台前调度分屏、iCloud同步与随航保护 | 机场情报观察站">
+  <meta property="og:description" content="面向 iPad Pro / Air / Mini 移动办公场景：横屏多栏客户端选型、台前调度与分屏多任务流量接管、iCloud 规则跨 Mac 同步、随航与隔空投送白名单及错码排查。">
+  <meta property="og:url" content="https://jichangqingbao.click/clients/ipados/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — iPadOS 代理客户端完全教程（Stash / Shadowrocket）：台前调度分屏、iCloud同步与随航保护 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="iPadOS 代理客户端完全教程（Stash / Shadowrocket）：台前调度分屏、iCloud同步与随航保护 | 机场情报观察站">
+  <meta name="twitter:description" content="面向 iPad Pro / Air / Mini 移动办公场景：横屏多栏客户端选型、台前调度与分屏多任务流量接管、iCloud 规则跨 Mac 同步、随航与隔空投送白名单及错码排查。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"iPadOS客户端手册","description":"面向 iPad Pro / Air / Mini 移动办公场景：横屏多栏客户端选型、台前调度与分屏多任务流量接管、iCloud 规则跨 Mac 同步、随航与隔空投送白名单及错码排查。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/clients/ipados/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"客户端教程中心","item":"https://jichangqingbao.click/clients/"},{"@type":"ListItem","position":3,"name":"iPadOS客户端手册","item":"https://jichangqingbao.click/clients/ipados/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"iPad 和 iPhone 买同一款软件（比如 Shadowrocket 或 Stash）需要付两次钱吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。只要您在 iPad 和 iPhone 的蓝色「App Store」内部登录同一个当初完成正版购买的外区 Apple ID（同样严记切勿在顶部系统 iCloud 误登他人共享号），即可直接在已购项目列表里免费再次下载同一款通用适配的苹果软件，无需重复付费。"}},{"@type":"Question","name":"我在 iPad 上同时开启台前调度、分屏看文献视频和用 AI 工具，用什么规则才不会闪断？","acceptedAnswer":{"@type":"Answer","text":"iPadOS 与 iOS 分享同一套严格限制网络扩展进程内存上限的沙箱机理。多窗口并发极其考验扩展稳定性，切忌塞入几万条臃肿纯文本广告拦截正则是根本原则！Stash 用户强烈推荐直接使用二进制 .mrs 规则集，Shadowrocket 用户维持默认精简规则即可兼顾全屏流畅与绝少内存崩断。"}},{"@type":"Question","name":"为什么 iPad 一连接上代理软件，旁边 MacBook 的无线随航（Sidecar）或者隔空投送就频繁连接失败？","acceptedAnswer":{"@type":"Answer","text":"因为无线随航和 AirDrop 必须借助同一路由器下的本地 *.local 多播发现域名与私网段建立直连高速信道。在 iPad 客户端（以及 Mac 端）确认规则开启了对局域网私网 IP 的直连绕过，且在 fake-ip-filter 中完整保留 *.local、*.lan 等苹果发现域放行，即可解决冲突。"}},{"@type":"Question","name":"把我的电脑、iPhone 和 iPad 都导入了同一条机场订阅同时连着网，会被封号吗？","acceptedAnswer":{"@type":"Answer","text":"这取决于您购买的具体机场服务商在官网明示的「最大同时在线设备数（或同时 IP 数）」限制。一般正规月付订阅多允许 3–5 台及以上设备同时在线，但极少数超低价体验套餐可能仅允许 1–2 台设备。接入前务必通过官方入口进入品牌面板确认明确条款，防止被误判为多人合租转卖而临时封锁。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/clients/ipados/" aria-current="page">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/clients/">客户端教程中心</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">iPadOS客户端手册</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">CLIENT MANUAL // IPADOS (IPAD PRO / AIR / MINI)</span>
+          <h1 class="page-title">iPadOS客户端手册</h1>
+          <p class="page-lead">面向 iPad Pro / iPad Air 等平板轻办公场景，围绕台前调度（Stage Manager）、Split View 分屏多应用并行连网、Mac 随航（Sidecar）保护与 iCloud 跨端规则同步给出专项规范。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：开源客户端内核文档与六端差异化实操库</span>
+            <span>最近更新：2026-12-18</span>
+            <span>协议底座：23家品牌统一适用 VLESS · 10 分钟</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="/clients/">返回一级客户端教程中心</a>
+            <a class="btn btn-outline" href="/knowledge/troubleshooting/">五步故障排查决策树</a>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="ipad-selection">
+        <div class="section-head"><h2>一、iPadOS 轻办公客户端选型：聚焦横屏大屏适配与苹果跨端协同</h2></div>
+        <p>虽然 iPadOS 与 iOS 共享底层沙箱与网络扩展 API，但平板电脑的使用姿势截然不同——用户往往横屏挂载妙控键盘、借助 Split View 分屏或者台前调度（Stage Manager）同时运行三四个生产力窗口，或者直接让 iPad 与桌面 Mac 通过 iCloud 共享同一批规则集。因此在平板端的选型优先级上，横屏布局体验与跨设备规则同步权重明显更高：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>客户端方案</th><th>iPadOS 横屏与大屏界面表现</th><th>跨端配置协同能力</th><th>推荐平板场景</th></tr></thead><tbody><tr><td>Stash（原生多端同步优选）</td><td>原生适配 iPad 大屏双栏/多栏横屏视图，实时图表展示直观清晰</td><td>支持原生通过 iCloud 自动同步全部配置文件、策略选择与插件至 iPhone 和 Mac</td><td>同时拥有 MacBook 与 iPad、希望三端维持同一套 Mihomo 规则的用户</td></tr><tr><td>Shadowrocket</td><td>界面布局简洁直接，横屏操作无任何冗余动画卡顿</td><td>支持导出通用配置并通过 iCloud Drive / 隔空投送手动传递同步</td><td>iPad 仅用来看网课视频、配合 GoodNotes 查外文论文且重视极致省电者</td></tr><tr><td>Loon / Quantumult X</td><td>具备精细的规则模块与网络调试查看界面，横屏支持成熟</td><td>支持跨设备 iCloud 配置文件及自定义脚本规则同步</td><td>习惯为特定海外学习平台与媒体资源编写精细流媒体/分流策略的进阶用户</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="ipad-install-permissions">
+        <div class="section-head"><h2>二、iPad 端 App Store 正版获取、VPN 授权与多任务后台刷新配置</h2></div>
+        <p>同样严格遵守“绝不在系统主设置 iCloud 登录他人共享号”的铁律外，iPad 作为长期待机连网的办公平板，在安装与后台权限放行上需额外关注多任务持久化设置：</p>
+        
+        <ol class="step-list"><li>1. 在蓝色 App Store 商店局部切换自建或独立可控的外区 Apple ID（注意千万别退出系统顶层「设置 → Apple ID」里的主个人 iCloud），下载安装 Stash 或 Shadowrocket 正版客户端并校验开发者归属正确无误。</li><li>2. 首次启动授权 VPN 描述文件：开启代理开关时在 iPadOS 弹出框点「允许」，通过 Touch ID、面容 ID 或锁屏密码写入系统网络扩展描述文件，随后到「设置 → 通用 → VPN 与设备管理」确认记录已生成。</li><li>3. 启用后台 App 刷新避免多任务挂起：进入 iPadOS 「设置 → 通用 → 后台 App 刷新」，确保代理客户端保持打开（至少在 Wi-Fi 下允许），减少切换到全屏阅读应用时主界面数据统计延迟。</li><li>4. 关闭冲突性网络特性：检查系统「设置 → Apple ID → iCloud → 专用代理（Private Relay）」，若与当前开启的客户端发生跳转转圈冲突，请先关闭系统内置专用代理将控制权全部交给专业客户端。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="ipad-startup-ui">
+        <div class="section-head"><h2>三、iPad 横屏首次启动配置与快捷键配合操作指南</h2></div>
+        <p>在 iPadOS 横屏接入妙控键盘或蓝牙键盘状态下首次打开客户端，界面布局会舒展得多——以 Stash 为例，左侧宽大侧栏常驻配置文件切换与路由模式选择器（确认默认设为「规则模式 Rule」），右侧主画布直接一览实时连接并发数、已用流量曲线以及全节点延迟卡片阵列，无需像小屏手机那样频繁退回多层菜单。</p><p>对于喜欢在 iPadOS 分屏做研究的用户，还可以通过底部 Dock 栏直接把客户端拖入桌面「侧拉（Slide Over）」浮窗隐藏在右侧边缘：写论文或看网页遇到个别地区风控时，指尖从屏幕右侧边缘轻轻往左一划即可唤出浮窗切换节点或查看实时规则命中，调完往右一推立即收起，丝毫不打断当前阅读心流。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="ipad-import-protocol">
+        <div class="section-head"><h2>四、平板端订阅导入、iCloud 跨端复用与 VLESS 参数核查流程</h2></div>
+        <p>因为平板多数时候在桌面电脑旁协同使用，导入订阅既有直接网页操作方式，也鼓励充分利用苹果生态优势进行无缝同步：</p>
+        
+        <ol class="step-list"><li>1. 在 iPad Safari 登录机场服务商官网面板：复制对应的 <strong>Clash Meta / Mihomo</strong>（适配 Stash）或 <strong>通用/V2Ray</strong>（适配 Shadowrocket）订阅 URL；若已把电脑和 iPad 绑在同一 iCloud 主账号下且使用 Stash，甚至直接在 Mac 添加好配置即可于 iPad 端勾选 iCloud 同步直接拉取配置（仍需留意不要把含密码的配置文件误开公开分享）。</li><li>2. 核对面板显示的剩余套餐配额与节点列表：激活后执行节点测真连接延迟，挑选与平板常用场景匹配的低抖动地区（例如使用 NotebookLM 或 Google Docs 分屏研究时固定美/日/新可用节点）。</li><li>3. 确认 VLESS 与 Reality 协议完整运行：查看节点参数详情确保 <code>vless</code>、<code>XTLS</code> 或 <code>Reality</code> 公钥及伪装域名（SNI）全部正确匹配解析；若显示某些节点协议不支持，往往是老版本软件或错复制了过时格式订阅链接所致。</li><li>4. 核对多设备同时在线并发限制：<strong>这一点平板用户极易疏忽！</strong> 当您习惯把手机、笔记本和 iPad 三台设备同时开着同一张机场订阅工作时，必须提前通过服务商官网确认该套餐是否限制最大同时在线设备数或并发 IP 数（详见 <a href="/dossier/entry-tier-8-yuan-plans-risk-boundary/">D-06 研究档案</a>），避免超限触发临时封禁。</li></ol>
+        
+        
+      </section><section class="section-block article-prose" id="ipad-dns-multitasking">
+        <div class="section-head"><h2>五、iPadOS 专属实战：台前调度分屏并发接管、随航保护与规则瘦身</h2></div>
+        <p>平板办公的真正威力在于多任务并行：比如在台前调度（Stage Manager）或左右分屏（Split View）下，左侧全屏用 GoodNotes / MarginNote 阅读大型外文原版教材 PDF、中间用 NotebookLM 或 ChatGPT 网页核查名词术语、右侧甚至挂着 Safari 播放海外学术讲座公开课。此时整个 iPad 的网络扩展进程需要同时处理多条并发请求流与媒体分片下载，而 <strong>iPadOS 与 iOS 同样受限于系统给予 <code>NEPacketTunnelProvider</code> 网络扩展的严格内存红线与后台能效限制</strong>！如果直接套用桌面端动辄数万行的全量正则是非常危险的——看视频分流到一半后台扩展就会因内存溢出崩溃断线。务必坚持使用轻量规则配置（Stash 优先启用 <code>.mrs</code> 二进制规则集）且不在平板上挂重度全文去广告抓包脚本。</p><p>另一项苹果桌面平板双修用户的核心痛点在于「Mac 随航（Sidecar）」「隔空投送（AirDrop）」与「通用控制（一套键鼠同时跨 Mac 与 iPad 屏幕移动）」。这些功能底层全部依赖局域网段广播与 <code>*.local</code> 本地 mDNS 域名解析！如果在 iPad 客户端里启用了 Fake-IP DNS 模式，务必要核对配置文件里的 <code>fake-ip-filter</code> 跳过列表已经囊括 <code>*.local</code>、<code>*.lan</code>、局域网网段与苹果内网发现标识，并结合 <a href="/tech/dns-diagnostics/">DNS与网络诊断</a> 确认境外解析与局域网广播互不侵犯。如此一来，哪怕 iPad 正通过机场专线访问海外文献库，用旁边的 MacBook 拖放文件或开启无线随航充当副屏也依旧丝滑不断联。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="ipad-troubleshooting">
+        <div class="section-head"><h2>六、iPad 熄屏待机唤醒断线、跨设备抢并发与订阅更新失败解决</h2></div>
+        <p>遇到平板端偶尔抽风或切出休眠无法继续连网时，按以下四个高频对策排查：</p>
+        <ul><li>症状 1：iPad 合上保护盖休息半天后再打开妙控键盘唤醒，浏览器或科研软件报“连接已中断 / 超时”——休眠时 iPadOS 为省电中断了底层 Wi-Fi 射频唤醒心跳，原有的 TLS 长连接已半开失效。调出右侧 Dock/侧拉栏里的客户端，把开关关掉再开一次或者刷新换个节点即刻秒愈。</li><li>症状 2：平板跟手机连在同一个家庭 Wi-Fi 下却忽然同时报错连接拒绝——极有可能触及了某些低价套餐严格的并发限制（如限定同时仅许 1–2 个客户端或存在后台多开测速并发），立刻检查并按官网实际规定合理安排多设备使用节奏。</li><li>症状 3：在 iPad 点刷新订阅一直报错超时——先关掉软件顶部开关回到直连网络刷新；若服务商官网域名解析遭干扰，试着用手机开热点给平板连上再刷订阅，或者先切换到机场内依然能通的一个备用地区节点后点刷新。</li><li>症状 4：无线随航连不上 MacBook——先临时确认 iPad 与 Mac 的局域网私有段及 <code>*.local</code> 均已纳入 <code>fake-ip-filter</code> 直连绕过，两台设备且连接在同一 5GHz 路由器局域网之内。</li></ul>
+        
+        
+        
+      </section><section class="section-block article-prose" id="ipad-error-codes">
+        <div class="section-head"><h2>七、iPadOS 客户端高频报错与网络连接现象对照表</h2></div>
+        <p>根据平板办公环境常见系统提示与扩展日志整理对策表如下：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>报错关键字 / 现象</th><th>iPadOS 系统及工作流成因</th><th>精准解决步骤</th></tr></thead><tbody><tr><td>DNS Timeout / Safari 反复提示找不到服务器</td><td>Fake-IP 与本地局域网 Wi-Fi 冲突，或分流规则损坏导致海外域名解析卡死</td><td>恢复规范轻量配置文件并重开总开关，配合 <a href="/tools/dnsleaktest/">DNSLeakTest</a> 检查解析回显</td></tr><tr><td>Socket Closed / 连接池半开重置</td><td>iPadOS 息屏低功耗断网唤醒后连接未重建，或单节点超出同时连接负载</td><td>重连客户端开关或切换稳健节点；分屏高并发看视频时勿挂过弱免费节点</td></tr><tr><td>App Store 更新提示“您的账户不能在此店购买”</td><td>当前 App Store 右上角停留在国区账号而非当初下载客户端的外区号</td><td>仅在 App Store 内部切回对应外区 Apple ID 点击更新后再切回日常商店号</td></tr><tr><td>订阅刷新返回 403 / 无法解析配置文件</td><td>订阅已过期或误复制了仅供其他协议专用的老版本配置格式</td><td>登录机场官网确认有效期并重新复制 Clash Meta / 通用标准链接导入</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="ipad-cleanup-security">
+        <div class="section-head"><h2>八、平板软件升级清理与多端共享并发安全注意事项</h2></div>
+        <p>与 iPhone 相同，更新 iPadOS 客户端只需在蓝色 App Store 切回原购入外区号直接升级即可安全保留配置。若日后换新 iPad 或闲置转让旧平板前需要彻底清除数据，务必不仅卸载软件本体：<strong>先在客户端内部清除已有订阅档案、关闭顶部连接，去系统「设置 → 通用 → VPN 与设备管理」手动删除对应的描述文件，并在清理出让前彻底退出并还原所有本机应用与 iCloud 同步数据</strong>，杜绝带有效订阅链接或个人浏览规则的残留配置文件落入他人之手。</p><p>最后再次提示三项平板安全与稳定规范：切勿贪图免费而在平板使用来历不明的三方企业证书签发程序；多台设备（手机+平板+电脑）并行使用同一个账号订阅时，提前了解品牌在并发数与倍率上的规则红线（对照 <a href="/brands/">品牌档案库</a> 选型）；开启阶段可用 iPad Safari 打开 <a href="/tools/ipinfo/">IPinfo.io</a> 与 <a href="/tools/scamalytics/">Scamalytics</a> 检查出口归属与纯净度，确保学术阅读与 AI 协同研究全天安心稳定。</p>
+        
+        
+        
+        
+      </section>
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>iPad 和 iPhone 买同一款软件（比如 Shadowrocket 或 Stash）需要付两次钱吗？</h3>
+            <p>不需要。只要您在 iPad 和 iPhone 的蓝色「App Store」内部登录同一个当初完成正版购买的外区 Apple ID（同样严记切勿在顶部系统 iCloud 误登他人共享号），即可直接在已购项目列表里免费再次下载同一款通用适配的苹果软件，无需重复付费。</p>
+          </article><article class="faq-item">
+            <h3>我在 iPad 上同时开启台前调度、分屏看文献视频和用 AI 工具，用什么规则才不会闪断？</h3>
+            <p>iPadOS 与 iOS 分享同一套严格限制网络扩展进程内存上限的沙箱机理。多窗口并发极其考验扩展稳定性，切忌塞入几万条臃肿纯文本广告拦截正则是根本原则！Stash 用户强烈推荐直接使用二进制 <code>.mrs</code> 规则集，Shadowrocket 用户维持默认精简规则即可兼顾全屏流畅与绝少内存崩断。</p>
+          </article><article class="faq-item">
+            <h3>为什么 iPad 一连接上代理软件，旁边 MacBook 的无线随航（Sidecar）或者隔空投送就频繁连接失败？</h3>
+            <p>因为无线随航和 AirDrop 必须借助同一路由器下的本地 <code>*.local</code> 多播发现域名与私网段建立直连高速信道。在 iPad 客户端（以及 Mac 端）确认规则开启了对局域网私网 IP 的直连绕过，且在 <code>fake-ip-filter</code> 中完整保留 <code>*.local</code>、<code>*.lan</code> 等苹果发现域放行，即可解决冲突。</p>
+          </article><article class="faq-item">
+            <h3>把我的电脑、iPhone 和 iPad 都导入了同一条机场订阅同时连着网，会被封号吗？</h3>
+            <p>这取决于您购买的具体机场服务商在官网明示的「最大同时在线设备数（或同时 IP 数）」限制。一般正规月付订阅多允许 3–5 台及以上设备同时在线，但极少数超低价体验套餐可能仅允许 1–2 台设备。接入前务必通过官方入口进入品牌面板确认明确条款，防止被误判为多人合租转卖而临时封锁。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ipad-selection">一、iPadOS 轻办公客户端选型：聚焦横屏大屏适配与苹果跨端协同</a></li><li><a class="toc-link" href="#ipad-install-permissions">二、iPad 端 App Store 正版获取、VPN 授权与多任务后台刷新配置</a></li><li><a class="toc-link" href="#ipad-startup-ui">三、iPad 横屏首次启动配置与快捷键配合操作指南</a></li><li><a class="toc-link" href="#ipad-import-protocol">四、平板端订阅导入、iCloud 跨端复用与 VLESS 参数核查流程</a></li><li><a class="toc-link" href="#ipad-dns-multitasking">五、iPadOS 专属实战：台前调度分屏并发接管、随航保护与规则瘦身</a></li><li><a class="toc-link" href="#ipad-troubleshooting">六、iPad 熄屏待机唤醒断线、跨设备抢并发与订阅更新失败解决</a></li><li><a class="toc-link" href="#ipad-error-codes">七、iPadOS 客户端高频报错与网络连接现象对照表</a></li><li><a class="toc-link" href="#ipad-cleanup-security">八、平板软件升级清理与多端共享并发安全注意事项</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+        <h2 class="rail-title">当前系统相关教程</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/clients/">一级客户端教程中心</a><span>查看全平台六端软件选型与内核支持总览</span></li><li class="rail-link-item"><a href="/clients/ios/">iOS客户端手册</a><span>同源外区 App Store 安全规范与内存边界对照</span></li><li class="rail-link-item"><a href="/clients/macos/">macOS客户端手册</a><span>Mac 电脑与 iPad 随航及 iCloud 配置双向同步</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">本系统推荐客户端</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#ipad-selection">Stash for iPadOS（大屏横屏 &amp; iCloud 同步）</a><span>原生横屏双栏界面，与 Mac/iPhone 共用 Mihomo YAML 配置</span></li><li class="rail-link-item"><a href="#ipad-selection">Shadowrocket / Loon</a><span>极低内存与电量开销，适合移动阅读与分屏辅助查阅</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关键配置与协议说明</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#ipad-dns-multitasking">台前调度 / 分屏多应用并发流量接管</a><span>保证左屏视频流与右屏 AI/文献库互不挤占掉线</span></li><li class="rail-link-item"><a href="#ipad-dns-multitasking">iCloud 规则同步与随航/隔空投送白名单</a><span>保障 Mac 连接 iPad 当副屏时局域网发现不失联</span></li><li class="rail-link-item"><a href="#ipad-install-permissions">外区商城获取与后台刷新权限</a><span>防止分屏切换切回后台被暂停连接</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+        <h2 class="rail-title">常见故障与错码速查</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="#ipad-error-codes">iPadOS 高频连接报错与现象速查表</a><span>DNS Timeout、Socket Closed 与锁屏半开断连</span></li><li class="rail-link-item"><a href="#ipad-troubleshooting">熄屏待机唤醒断线与订阅刷新修复</a><span>妙控键盘办公休眠恢复与设备并发数超限排查</span></li><li class="rail-link-item"><a href="/knowledge/troubleshooting/">全链路网络故障排查树</a><span>隔离平板无线芯片波动与节点质量问题</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联深度研究文章</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/dossier/ios-ipados-vpn-profile-and-battery/">D-18 · iOS 与 iPadOS 扩展内存限制及办公准则</a><span>平板长时间开启多任务办公下的内核内存与耗电平衡</span></li><li class="rail-link-item"><a href="/ai/notebooklm/">NotebookLM 学术研究平板实战指南</a><span>在 iPad 一边看 GoodNotes 文献一边问知识库的网络保障</span></li><li class="rail-link-item"><a href="/dossier/entry-tier-8-yuan-plans-risk-boundary/">D-06 · 入门套餐设备并发上限与流量倍率核查</a><span>多端同时在线前务必核对官方设备 IP 限制</span></li>
+        </ul>
+      </section><section class="rail-card">
+        <h2 class="rail-title">关联网络技术专题</h2>
+        <ul class="rail-links">
+          <li class="rail-link-item"><a href="/tech/vless-compatibility/">VLESS 与 Reality 全平台兼容矩阵</a><span>确保 iPadOS 端核心完整解析 VLESS 加密参数</span></li><li class="rail-link-item"><a href="/tech/dns-diagnostics/">DNS 解析与防泄漏完全指南</a><span>保持台前调度多窗口统一精准防泄漏 DNS 解析</span></li><li class="rail-link-item"><a href="/tools/ipinfo/">IPinfo.io 归属地与出口校验教程</a><span>在 iPad Safari 快速核查当前节点实际出口归属</span></li>
+        </ul>
+      </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

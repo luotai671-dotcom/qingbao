@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>代理环境IPv4与IPv6双栈协同及排障指南 | 机场情报观察站</title>
+  <meta name="description" content="剖析家庭宽带分配原生IPv6后为何容易造成海外网页变慢或IP地址暴露，详细对比客户端关闭IPv6、本地拦截AAAA记录与双栈隧道转发的适用条件。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/tech/ipv4-vs-ipv6/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="代理环境IPv4与IPv6双栈协同及排障指南 | 机场情报观察站">
+  <meta property="og:description" content="剖析家庭宽带分配原生IPv6后为何容易造成海外网页变慢或IP地址暴露，详细对比客户端关闭IPv6、本地拦截AAAA记录与双栈隧道转发的适用条件。">
+  <meta property="og:url" content="https://jichangqingbao.click/tech/ipv4-vs-ipv6/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — 代理环境IPv4与IPv6双栈协同及排障指南 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="代理环境IPv4与IPv6双栈协同及排障指南 | 机场情报观察站">
+  <meta name="twitter:description" content="剖析家庭宽带分配原生IPv6后为何容易造成海外网页变慢或IP地址暴露，详细对比客户端关闭IPv6、本地拦截AAAA记录与双栈隧道转发的适用条件。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"IPv4与IPv6双栈网络协同指南：开启IPv6为什么有时反而变慢？分流与禁用策略解析","description":"剖析家庭宽带分配原生IPv6后为何容易造成海外网页变慢或IP地址暴露，详细对比客户端关闭IPv6、本地拦截AAAA记录与双栈隧道转发的适用条件。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/tech/ipv4-vs-ipv6/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"DNS与路由诊断","item":"https://jichangqingbao.click/tech/dns-diagnostics/"},{"@type":"ListItem","position":3,"name":"IPv4与IPv6双栈网络协同指南：开启IPv6为什么有时反而变慢？分流与禁用策略解析","item":"https://jichangqingbao.click/tech/ipv4-vs-ipv6/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在 Mihomo 或 Clash Verge Rev 里把 `ipv6` 设为 `false`，我访问国内网站还能用 IPv6 吗？","acceptedAnswer":{"@type":"Answer","text":"这要区分两个开关：配置顶层的 ipv6: false 主要是告知代理核心在解析节点域名和内部代理决策时不优先走 IPv6；至于国内物理直连应用，只要你没有去操作系统“网络适配器属性”里把物理网卡的 IPv6 协议勾掉，正常直连国内服务仍然可以保有本地 IPv6 能力。"}},{"@type":"Question","name":"我在使用 23 家建档机场时，需要特别挑选支持 IPv6 出口的节点吗？","acceptedAnswer":{"@type":"Answer","text":"对绝大多数日常网页、AI 对话、GitHub 代码拉取以及流媒体而言，IPv4 生态已经完全覆盖且成熟稳定，目前各家建档服务商是否全量开放境外 IPv6 落地属于未核实动态信息。除非你明确需要连接仅提供 IPv6 地址的海外学术实验主机，否则日常优先走稳妥的 IPv4 隧道通常更少踩坑。"}},{"@type":"Question","name":"开启代理后访问 Google 或部分网站总先转圈 5 秒然后一瞬间全加载出来，是 IPv6 引起的吗？","acceptedAnswer":{"@type":"Answer","text":"极有可能就是因为本地客户端或系统向远端下发了 AAAA (IPv6) 解析结果，而当前连接的代理节点本身并不通 IPv6，导致浏览器苦等 IPv6 建连超时数秒后才触发 Happy Eyeballs 退回 IPv4 通道。尝试在客户端设置里关闭代理核心的 IPv6 支持后通常能立刻秒开。"}},{"@type":"Question","name":"如果在路由器端（旁路由/OpenWrt）运行代理，IPv6 怎么处理最稳？","acceptedAnswer":{"@type":"Answer","text":"家庭路由器环境下的 IPv6 无状态地址自动配置（SLAAC）很容易导致局域网内手机电脑绕过旁路由的 IPv4 网关直接走主路由 IPv6 出海。若不熟悉复杂的 IPv6 NAT66 或路由通告隔离，家庭软路由中对不需要原生 IPv6 出海的终端适当收窄或停用主路由向局域网通告境外默认 IPv6 网关，往往能省去大量分流泄漏烦恼。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/tech/dns-diagnostics/" aria-current="page">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/tech/dns-diagnostics/">DNS与路由诊断</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">T-09</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">T-09 // DNS与路由诊断</span>
+          <h1 class="page-title">IPv4与IPv6双栈网络协同指南：开启IPv6为什么有时反而变慢？分流与禁用策略解析</h1>
+          <p class="page-lead">讲透国内家庭宽带全面普及 IPv6 后带来的代理双栈冲突：Happy Eyeballs 抢先直连泄漏、半吊子隧道超时以及客户端 `ipv6` 开关的科学取舍。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：网络传输与协议工程档案</span>
+            <span>最近更新：2026-12-18</span>
+            <span>阅读时长：7 分钟</span>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="dual-stack-happy-eyeballs">
+        <div class="section-head"><h2>一、家庭宽带 IPv6 普及后的新冲突：Happy Eyeballs 与双栈泄露陷阱</h2></div>
+        <p>近年来，中国大陆三大基础运营商的家庭宽带与 4G/5G 移动网络已普遍默认分配原生公网 IPv6 地址，这在国内网站访问与 P2P 直连上带来了极大便利。然而一旦接入跨境代理客户端，原本平顺的 IPv4 单栈环境如果直接撞上未经调优的双栈系统，常常会引出两类令人费解的症状：一是某些同时支持 IPv4 与 IPv6 的海外站点打开格外缓慢，先卡住五六秒才突然显示页面；二是明明连上了香港或美国代理节点，访问某些双栈检测网站时却依然露出国内的 IPv6 地址。</p><p>造成这一现象的背后推手叫做 <strong>Happy Eyeballs（RFC 8305 快速回退算法）</strong> 以及系统路由表优先级。现代操作系统与浏览器在同时拿到一个域名的 <code>A</code>（IPv4）和 <code>AAAA</code>（IPv6）解析记录时，通常会优先尝试通过 IPv6 发起建连，或同时竞争并发握手。如果此时你的代理客户端仅接管了 IPv4 路由、并未在 TUN 虚拟网卡中接管 IPv6 默认路由，或者虽然接管了 IPv6，但远端服务商的落地机房压根没有配置通畅的境外 IPv6 出口，数据包就会经历“先走 IPv6 苦苦超时等待 -&gt; 失败后被迫退回 IPv4 建连”的漫长拖延，或者干脆从本地直连物理网卡的 IPv6 网关漏了出去。</p><p>更隐蔽的情况发生在双栈分流规则的遗漏上：部分古老的规则集只写入了国内或局域网的 IPv4 CIDR 网段，而忽视了对 IPv6 保留地址和境外纯 IPv6 地址段进行配套路由标定，从而使整台电脑陷入“一半流量走代理、另一半 IPv6 请求直接走本地出口”的撕裂状态。正因如此，许多人在测试单栈网站时感觉速度不错，唯独访问深度部署双栈的巨头生态时反复触发区域报错或漫长卡顿，根源就是本地原生 IPv6 抢先暴露或陷入半通死等。</p><p>此外，现代操作系统普遍遵循 RFC 6724 协议中的 IPv6 优先选路原则：当目标站点同时返回 A（IPv4）与 AAAA（IPv6）解析记录时，客户端系统总会优先尝试拨通 IPv6。若代理节点的远端机房并不具备良好互联的 IPv6 出口，却在配置中错误放行了 AAAA 记录解析，就会触发数秒至数十秒的连接超时等待。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="three-client-ipv6-strategies">
+        <div class="section-head"><h2>二、代理客户端处理 IPv6 流量的三种核心策略对比</h2></div>
+        <p>结合 <a href="/tools/ipv6-test/">IPv6-Test</a> 的实测状态，主流代理内核（如 Mihomo、sing-box 与 Shadowrocket）针对 IPv6 通常提供三种不同处理逻辑，用户应根据手头节点的真实双栈支持情况合理配置，不要盲目一刀切或一味全开。需要特别留意的是：全库23家服务商的境外节点是否完整提供稳定 IPv6 出口并不统一且未作统一背书，因此在未明确实测确认之前，盲目全开 IPv6 往往利大于弊还是弊大于利，可对照下表清晰判断：</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>客户端处理策略</th><th>实现机制</th><th>核心优势</th><th>适用前置条件</th></tr></thead><tbody><tr><td>策略 A：代理内核关闭 IPv6（<code>ipv6: false</code>）</td><td>仅向代理节点请求和转发 IPv4，直连国内仍可保留本地 IPv6</td><td>彻底避免境外无 IPv6 落地导致的超时等待与泄漏，稳定性极高</td><td>95% 日常用户首选（尤其是未核实服务商全节点是否支持 IPv6 时）</td></tr><tr><td>策略 B：客户端屏蔽境外域名 AAAA 返回</td><td>对命中代理规则的域名在内置 DNS 丢弃 AAAA 记录，强制走 IPv4</td><td>比直接改系统网卡设置更温和，不影响本地局域网 IPv6 设备</td><td>适合既想在本地用校园网/国内 IPv6，又想海外走稳态 IPv4 的用户</td></tr><tr><td>策略 C：全栈双隧道接管（<code>ipv6: true</code> + TUN 双栈）</td><td>TUN 网卡同时分配虚拟 IPv6 地址并把境外 IPv6 请求送往双栈节点</td><td>真正完整畅通访问纯 IPv6 海外资源与学术站</td><td>前提是确认所购服务商的落地节点全部具备高质量境外 IPv6 出口</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="how-to-verify-and-tune">
+        <div class="section-head"><h2>三、手把手检测双栈状态并避免校园网与办公网意外断连</h2></div>
+        <p>想要确认当前网络环境下的 IPv4 与 IPv6 协同是否健康，建议直接打开站内 <a href="/tools/ipv6-test/">IPv6-Test 工具教程</a>并访问其检测页面观察三项结果：本地是否显示了国内运营商分配的真实 IPv6；境外 IPv4 出口与 IPv6 出口是否归属同一个代理节点地区；以及回退响应耗时是否流畅无长时间等待。如果发现检测项长时间卡顿且最终未返回海外 IPv6，便高度印证了节点端缺乏双栈支持，应果断在代理核心配置层禁掉海外 IPv6 解析。</p><p>值得特别提醒的是高校校园网与部分特殊政企内网用户：部分国内高校校园网采用“IPv6 校内及部分资源免流/直通，IPv4 需认证或限速”的特殊计费结构。如果在路由器或客户端上粗暴地关闭了操作系统物理网卡层面的所有 IPv6 协议栈，可能导致校园网内网登录页或特定 IPv6 高速镜像站瞬间失联。正确的工程做法永远是“保留物理网卡原生双栈能力，仅在代理客户端的配置层（如 Mihomo 的 <code>ipv6: false</code> 或 DNS 策略过滤）精细控制跨境节点的解析与转发流向”，做到内外互不干扰。只要每次切换家庭 Wi-Fi 或校园网后复验一次双栈状态，就能彻底告别不明原因的慢响应。如果确实在客厅部署了软路由旁路由网关，则需留意主路由向局域网下发的路由器通告（RA）和 DHCPv6 策略，防止手机在接入 Wi-Fi 后悄悄绕开旁路由的 IPv4 网关直接走主路由 IPv6 出海；同时还要在移动端客户端验证关闭与开启双栈解析后的海外网站首屏耗时差异，留存最适配本地宽带运营商的稳态规则参数，确保在校园网免流资源与跨境加密工具之间自由兼顾而不会冲突断连。</p>
+        
+        
+        
+        
+      </section>
+        
+        <section class="section-block" id="tech-related-cluster">
+      <div class="section-head">
+        <h2>关联技术专题与上下游知识延伸</h2>
+        <span class="section-sub">RELATED TECH ARTICLES</span>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="/tech/dns-diagnostics/">
+              <strong>DNS解析与防泄漏完全指南：污染链路原理、Fake-IP/Redir-Host取舍与DoH协同</strong>
+              <span>深入追踪代理环境下的每一跳 DNS 查询去向，彻底对比 Fake-IP 与 Redir-Host 的性能及兼容差异，并提供防止本地 UDP 53 泄漏的完整检测方案。</span>
+            </a><a class="hub-card" href="/tech/webrtc-detection/">
+              <strong>WebRTC检测与防泄漏实务：浏览器实时通信为什么会暴露本地与真实出口IP？</strong>
+              <span>解释浏览器 WebRTC STUN/ICE 穿透机制如何在开启系统代理后依然旁路泄露本机真实内网或公网 IP，给出跨浏览器安全验证与客户端 TUN 封堵办法。</span>
+            </a><a class="hub-card" href="/tech/latency-packet-loss-routing/">
+              <strong>延迟、丢包与路由分析实战：看懂RTT抖动、BGP回程跳数与真实吞吐瓶颈</strong>
+              <span>打破“只看静态 Ping 值高低选节点”的初级误区，深入讲解往返时延（RTT）、延迟方差（Jitter）、TCP丢包退避与跨境路由追踪（Traceroute）的解读方法。</span>
+            </a><a class="hub-card" href="/iepl-iplc-guide/">
+              <strong>IEPL与IPLC线路技术专题：二层专线与点对点电路原理及选型对照</strong>
+              <span>系统对比 IEPL 与 IPLC 的二层传输机制、价格分布与三段式验证法。</span>
+            </a>
+      </div>
+    </section>
+        
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>在 Mihomo 或 Clash Verge Rev 里把 `ipv6` 设为 `false`，我访问国内网站还能用 IPv6 吗？</h3>
+            <p>这要区分两个开关：配置顶层的 <code>ipv6: false</code> 主要是告知代理核心在解析节点域名和内部代理决策时不优先走 IPv6；至于国内物理直连应用，只要你没有去操作系统“网络适配器属性”里把物理网卡的 IPv6 协议勾掉，正常直连国内服务仍然可以保有本地 IPv6 能力。</p>
+          </article><article class="faq-item">
+            <h3>我在使用 23 家建档机场时，需要特别挑选支持 IPv6 出口的节点吗？</h3>
+            <p>对绝大多数日常网页、AI 对话、GitHub 代码拉取以及流媒体而言，IPv4 生态已经完全覆盖且成熟稳定，目前各家建档服务商是否全量开放境外 IPv6 落地属于未核实动态信息。除非你明确需要连接仅提供 IPv6 地址的海外学术实验主机，否则日常优先走稳妥的 IPv4 隧道通常更少踩坑。</p>
+          </article><article class="faq-item">
+            <h3>开启代理后访问 Google 或部分网站总先转圈 5 秒然后一瞬间全加载出来，是 IPv6 引起的吗？</h3>
+            <p>极有可能就是因为本地客户端或系统向远端下发了 AAAA (IPv6) 解析结果，而当前连接的代理节点本身并不通 IPv6，导致浏览器苦等 IPv6 建连超时数秒后才触发 Happy Eyeballs 退回 IPv4 通道。尝试在客户端设置里关闭代理核心的 IPv6 支持后通常能立刻秒开。</p>
+          </article><article class="faq-item">
+            <h3>如果在路由器端（旁路由/OpenWrt）运行代理，IPv6 怎么处理最稳？</h3>
+            <p>家庭路由器环境下的 IPv6 无状态地址自动配置（SLAAC）很容易导致局域网内手机电脑绕过旁路由的 IPv4 网关直接走主路由 IPv6 出海。若不熟悉复杂的 IPv6 NAT66 或路由通告隔离，家庭软路由中对不需要原生 IPv6 出海的终端适当收窄或停用主路由向局域网通告境外默认 IPv6 网关，往往能省去大量分流泄漏烦恼。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#dual-stack-happy-eyeballs">一、家庭宽带 IPv6 普及后的新冲突：Happy Eyeballs 与双栈泄露陷阱</a></li><li><a class="toc-link" href="#three-client-ipv6-strategies">二、代理客户端处理 IPv6 流量的三种核心策略对比</a></li><li><a class="toc-link" href="#how-to-verify-and-tune">三、手把手检测双栈状态并避免校园网与办公网意外断连</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/dns-diagnostics/">T-07 · DNS解析与防泄漏完全指南：污染链路原理、Fake-IP/Redir-Host取舍与DoH协同</a><span>DNS与路由诊断 · 7 分钟</span></li><li class="rail-link-item"><a href="/tech/webrtc-detection/">T-08 · WebRTC检测与防泄漏实务：浏览器实时通信为什么会暴露本地与真实出口IP？</a><span>DNS与路由诊断 · 7 分钟</span></li><li class="rail-link-item"><a href="/tech/latency-packet-loss-routing/">T-10 · 延迟、丢包与路由分析实战：看懂RTT抖动、BGP回程跳数与真实吞吐瓶颈</a><span>DNS与路由诊断 · 7 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/iepl-vs-iplc/">IEPL与IPLC差异对比</a><span>两类专线成本与负载边界对比</span></li><li class="rail-link-item"><a href="/tech/vless-reality/">VLESS与Reality专题</a><span>现代协议栈与兼容性清单</span></li><li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室</a><span>使用延迟、路由与防泄漏工具</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+[
+  {
+    "groupId": "briefing",
+    "groupTitle": "情报总览与名录",
+    "groupCode": "BRIEFING",
+    "icon": "radar",
+    "items": [
+      { "title": "情报观察首页", "path": "/", "desc": "全站情报总览、23家档案与20项核心研究索引" },
+      { "title": "机场品牌档案", "path": "/brands/", "desc": "23家建档服务商统一规格库与多维筛选" },
+      { "title": "机场推荐研究", "path": "/recommendations/", "desc": "按预算带、线路架构与协议特征分场景匹配" },
+      { "title": "2027机场推荐", "path": "/2027-airport-recommendation/", "desc": "面向2027年的前瞻选型指标、套餐与线路评估" },
+      { "title": "机场综合排行", "path": "/rankings/", "desc": "透明维度对照、时间标识与商业披露榜单" },
+      { "title": "机场综合评测", "path": "/reviews/", "desc": "多维透明评估指标与23家客观对照账本" }
+    ]
+  },
+  {
+    "groupId": "market",
+    "groupTitle": "价格、套餐与选型",
+    "groupCode": "MARKET INTEL",
+    "icon": "ledger",
+    "items": [
+      { "title": "机场价格观察", "path": "/pricing/", "desc": "8元至30元起步价格带分布与横向对比" },
+      { "title": "机场套餐分析", "path": "/plans/", "desc": "月付、季付与年付成本模型与周期风险拆解" },
+      { "title": "免费与低价机场", "path": "/budget-free/", "desc": "免费节点、超低价体验与8元起步档位风险边界" },
+      { "title": "品牌优惠码整理", "path": "/coupons/", "desc": "23家优惠码状态汇总、核验方法与结算规则" },
+      { "title": "分场景选型指南", "path": "/scenarios/", "desc": "办公、AI、流媒体、多端家庭与冷备份选型方案" },
+      { "title": "机场选购指南", "path": "/buying-guide/", "desc": "购买前七项核查清单与防踩坑实操流程" }
+    ]
+  },
+  {
+    "groupId": "signal",
+    "groupTitle": "线路架构与协议",
+    "groupCode": "SIGNAL TECH",
+    "icon": "circuit",
+    "items": [
+      { "title": "IEPL专线研究", "path": "/tech/iepl/", "desc": "以太网专线二层传输机制与晚高峰抗拥塞特性" },
+      { "title": "IPLC电路情报", "path": "/tech/iplc/", "desc": "国际私用出租电路成本结构与高稳定性适用场景" },
+      { "title": "VLESS与Reality技术", "path": "/tech/vless-reality/", "desc": "轻量化协议头、TLS指纹模拟与客户端支持矩阵" },
+      { "title": "DNS与网络诊断", "path": "/tech/dns-diagnostics/", "desc": "Fake-IP与Redir-Host分流及DNS防泄露配置" }
+    ]
+  },
+  {
+    "groupId": "lab",
+    "groupTitle": "实验室与客户端手册",
+    "groupCode": "LAB & CLIENTS",
+    "icon": "terminal",
+    "items": [
+      { "title": "网络工具实验室", "path": "/lab/network-tools/", "desc": "预算与优惠折算器、规格过滤器与购前自检表" },
+      { "title": "AI工具观察", "path": "/lab/ai-tools/", "desc": "8大场景分类与12款海外 AI 工具深度联网配置指南" },
+      { "title": "客户端教程中心", "path": "/clients/", "desc": "六大操作系统开源与合规客户端安装、配置及排障总入口" },
+      { "title": "Windows客户端手册", "path": "/clients/windows/", "desc": "Clash Verge/v2rayN配置、TUN模式与UWP回环" },
+      { "title": "macOS客户端手册", "path": "/clients/macos/", "desc": "System Extension权限、终端代理与休眠重连" },
+      { "title": "Linux客户端手册", "path": "/clients/linux/", "desc": "sing-box与mihomo守护进程及透明代理配置" },
+      { "title": "Android客户端手册", "path": "/clients/android/", "desc": "分应用代理、私人DNS协作与后台保活设置" },
+      { "title": "iOS客户端手册", "path": "/clients/ios/", "desc": "Shadowrocket/Stash分流规则瘦身与内存限制" },
+      { "title": "iPadOS客户端手册", "path": "/clients/ipados/", "desc": "多任务分屏流量接管与外接键鼠办公代理稳定" }
+    ]
+  },
+  {
+    "groupId": "archives",
+    "groupTitle": "排障、研究与站务",
+    "groupCode": "ARCHIVES",
+    "icon": "dossier",
+    "items": [
+      { "title": "网络知识与故障排查", "path": "/knowledge/troubleshooting/", "desc": "断流、高延迟与订阅更新失败五步定位树" },
+      { "title": "情报研究更新", "path": "/articles/", "desc": "20篇核心独立研究档案与专题更新索引" },
+      { "title": "机场常见问题", "path": "/airport-faq/", "desc": "选型、专线、VLESS协议、优惠码与排障FAQ总库" },
+      { "title": "关于研究站", "path": "/about/", "desc": "观察站定位、数据记录准则与商业合作披露" }
+    ]
+  }
+]

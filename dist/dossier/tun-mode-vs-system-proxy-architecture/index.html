@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TUN模式与系统代理深度对比及跨平台客户端选型 | 机场情报观察站</title>
+  <meta name="description" content="剖析系统代理仅依靠应用层自觉遵循与TUN虚拟网卡在网络层强制接管的架构差异，给出浏览器、开发终端、游戏与内网VPN场景选型指南。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/dossier/tun-mode-vs-system-proxy-architecture/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="TUN模式与系统代理深度对比及跨平台客户端选型 | 机场情报观察站">
+  <meta property="og:description" content="剖析系统代理仅依靠应用层自觉遵循与TUN虚拟网卡在网络层强制接管的架构差异，给出浏览器、开发终端、游戏与内网VPN场景选型指南。">
+  <meta property="og:url" content="https://jichangqingbao.click/dossier/tun-mode-vs-system-proxy-architecture/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — TUN模式与系统代理深度对比及跨平台客户端选型 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TUN模式与系统代理深度对比及跨平台客户端选型 | 机场情报观察站">
+  <meta name="twitter:description" content="剖析系统代理仅依靠应用层自觉遵循与TUN虚拟网卡在网络层强制接管的架构差异，给出浏览器、开发终端、游戏与内网VPN场景选型指南。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"如何选择跨平台客户端与工作模式？TUN虚拟网卡接管与系统HTTP代理深度对比及应用场景","description":"剖析系统代理仅依靠应用层自觉遵循与TUN虚拟网卡在网络层强制接管的架构差异，给出浏览器、开发终端、游戏与内网VPN场景选型指南。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/dossier/tun-mode-vs-system-proxy-architecture/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"情报研究更新","item":"https://jichangqingbao.click/articles/"},{"@type":"ListItem","position":3,"name":"如何选择跨平台客户端与工作模式？TUN虚拟网卡接管与系统HTTP代理深度对比及应用场景","item":"https://jichangqingbao.click/dossier/tun-mode-vs-system-proxy-architecture/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"系统代理和 TUN 模式可以同时打开吗？这样是不是更保险？","acceptedAnswer":{"@type":"Answer","text":"并不推荐同时开启。虽然多数现代客户端允许两者并存，但同时开启会让支持系统代理的软件走本地HTTP端口，不支持的软件走TUN虚拟网卡。一旦两边触发的DNS解析或规则嗅探顺序略有不同，排查起连接异常会变得十分复杂，日常根据需要二选一即可。"}},{"@type":"Question","name":"开启 TUN 模式后，国内视频软件、微信和网盘流量会不会也全部绕道境外耗费月流量？","acceptedAnswer":{"@type":"Answer","text":"不会。开启TUN只是让代理内核具备了“接管全机所有数据包”的能力，并非把所有流量都送往境外节点。只要配置文件中保留了完整的国内直连规则集（如 Geosite:CN 与 GeoIP:CN），国内应用的请求在毫秒级匹配后会直接从物理网卡直连发出，不经过境外节点也不计入机场流量。"}},{"@type":"Question","name":"为什么在 Windows 上开启 TUN 模式前软件总提示安装服务模式（Service Mode）？","acceptedAnswer":{"@type":"Answer","text":"在操作系统中创建虚拟网卡并改写全局路由表属于高权限系统操作。普通用户态启动的桌面程序没有修改网络栈的权限，因此需要通过服务组件（Windows Service）或管理员权限来合法创建虚拟接口。macOS上对应的授权步骤则是批准 System Extension 系统网络扩展。"}},{"@type":"Question","name":"开启 TUN 模式后，偶尔出现终端仍然报连接超时是怎么回事？","acceptedAnswer":{"@type":"Answer","text":"首先检查该终端进程是否在此之前已经缓存了失败的 DNS 记录，或软件内置的环境变量里遗留了一个已经失效的旧代理端口（例如以前手动写进配置文件的 127.0.0.1 旧端口）。清理终端里残留的代理环境变量并重启终端窗口，通常就能恢复正常走 TUN 接管。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/articles/" aria-current="page">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/articles/">情报研究更新</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">D-10</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">D-10 // 客户端与路由</span>
+          <h1 class="page-title">如何选择跨平台客户端与工作模式？TUN虚拟网卡接管与系统HTTP代理深度对比及应用场景</h1>
+          <p class="page-lead">从操作系统网络栈层级出发，对比系统 HTTP/SOCKS 代理与 L3 层 TUN 虚拟网卡的工作边界，解决终端、IDE、Docker 与企业内网共存难题。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：观察站深度研究档案</span>
+            <span>最近更新：2026-12-18</span>
+            <span>预计阅读：8 分钟</span>
+            <span>关联频道：<a href="/clients/windows/">Windows客户端手册</a></span>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="system-proxy-architecture">
+        <div class="section-head"><h2>一、系统 HTTP/SOCKS 代理的本质：应用层“通知栏”与失灵盲区</h2></div>
+        <p>在 Clash Verge Rev、v2rayN 或各类图形化客户端里，最基础的开关叫做“系统代理（System Proxy）”。开启它并不会在操作系统内核中修改任何网卡驱动或底层路由表，软件做的只是向操作系统的网络偏好设置中写入一条本地监听地址（例如在 Windows 下写入 <code>Internet Settings</code> 注册表，在 macOS 下写入网络服务代理配置 <code>127.0.0.1:7890</code>）。</p><p>这种机制本质上只是一份发布在操作系统公告栏上的“礼貌通知”：主流现代浏览器（如 Chrome、Edge、Safari）在发起网页请求前会主动查询这份配置，把流量送往本地代理端口。但操作系统并不会在内核层面强迫所有程序都去读取它。大量开发者命令行工具（如 <code>git</code>、<code>curl</code>、<code>npm</code>、<code>pip</code>）、桌面编译器与 IDE 底层插件、原生游戏客户端、Docker 守护进程以及部分 Windows UWP 商店应用默认根本不看系统代理设置。</p><p>这正是为什么许多用户经常遭遇“浏览器明明秒开海外技术文档，终端里敲一条拉取仓库命令却一直卡死超时”的典型割裂——并非机场节点出了问题，而是终端进程根本没有遵循系统 HTTP 代理通告。此外，若客户端异常崩溃未及清理注册表里的本地代理端口，还会造成关闭软件后浏览器全网无法访问的假性断网。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="tun-virtual-nic-mechanism">
+        <div class="section-head"><h2>二、TUN 虚拟网卡模式：在三层 IP 路由栈实现全机透明接管</h2></div>
+        <p>为了解决应用层软件不配合读取代理端口的顽疾，现代跨平台客户端（无论基于 Mihomo 还是 sing-box 内核）均引入了 <code>TUN</code>（Network Tunnel）虚拟网卡接管模式。开启 TUN 后，客户端会借助系统特权组件（如 Windows 下的 <code>wintun</code> 驱动或 macOS 下的 <code>utun</code> 系统网络扩展）创建一张虚拟网络适配器，并通过改写操作系统路由表，将整台设备的出站 IP 数据包统一引导至这张虚拟网卡。</p><p>因为接管发生在更底层的网络层（L3），任何应用程序无论是否识别系统代理，其发出的 TCP、UDP 乃至 ICMP 数据包都会先进入代理内核的用户态协议栈（如 <code>gVisor</code> 或 <code>system</code> 栈）。内核随后结合内置协议嗅探（Sniffing）从 TLS ClientHello 或 HTTP 请求头还原出目标域名，再比对分流规则表决定去向：命中国内直连规则的流量直接从物理网卡发出，需要跨境加速的流量则加密送往远程节点。全过程无需逐个配置软件代理参数，也让 UDP 游戏联机、容器命令行拉取镜像与 QUIC 协议透明转发成为可能。需要补充的是，在移动端 iOS 和 Android 上，由于操作系统本身不开放桌面式的全局 HTTP 代理公告栏机制，所有合规代理软件默认都必须借助系统 VPN 扩展接口在底层创建类似 TUN 的虚拟隧道来接管设备流量。</p><p>值得留意的是，启用桌面端 TUN 模式后若同时在软件设置中开着「系统代理」，有时会令浏览器请求走监听端口、其他程序走虚拟网卡，两端触发的规则命中与日志排查路径相互交叉反而不便定位问题；日常建议依照场景二选一或以 TUN 单独接管全局更为清爽可靠。</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>对比指标</th><th>系统代理（System Proxy）</th><th>TUN 虚拟网卡模式</th></tr></thead><tbody><tr><td>工作网络层级</td><td>应用层（HTTP / SOCKS5 本地监听端口）</td><td>网络层（L3 虚拟网卡 + 默认路由表接管）</td></tr><tr><td>系统权限要求</td><td>普通用户态权限即可运行，无需管理员授权</td><td>Windows 需管理员或服务模式，macOS 需批准网络扩展</td></tr><tr><td>协议覆盖范围</td><td>主要覆盖应用层 TCP 请求，原生 UDP 转发受限</td><td>完整接管 TCP、UDP 及 ICMP 等全栈网络流量</td></tr><tr><td>终端与游戏兼容性</td><td>需手动配置 Shell 环境变量或借助额外注入</td><td>开箱即用，自动覆盖绝大多数 CLI、IDE 与桌面游戏</td></tr><tr><td>与企业内网 VPN 共存</td><td>侵入性低，通常不会与公司 SSL VPN 抢夺默认路由</td><td>易发生默认路由争夺导致断网，需配置排除网段规则</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="cross-platform-selection-guide">
+        <div class="section-head"><h2>三、跨平台客户端与四大典型工作流模式选择建议</h2></div>
+        <p>在 Windows、macOS、Linux 与移动端协同办公的日常中，并不存在“永远只能开哪一种”的唯一标准，合理做法是依据工作负载特点选对工作模式。移动端（iOS 与 Android）因系统沙盒机制限制，本身即通过系统 VPN 接口实现全机TUN隧道接管；而桌面端则可以根据是否需要命令行、容器或内网 VPN 共存灵活取舍，详细各系统配置可参阅<a href="/clients/windows/">Windows客户端手册</a>、<a href="/clients/macos/">macOS客户端手册</a>以及<a href="/tech/webrtc-detection/">WebRTC防泄漏指南</a>：</p>
+        <ul><li>纯网页浏览与轻量文档检索：优先保留“系统代理”即可。它不修改系统路由表，内存与 CPU 开销极低，退出客户端后也不容易遗留虚拟网卡状态，是最省心的轻量化选择。</li><li>软件开发、Terminal 终端与 IDE/AI 客户端协作：推荐启用“TUN 模式”，同时建议顺手关闭“系统代理”开关，避免部分既读取系统代理又流经 TUN 的软件产生二次回环或排错混淆。若仅在个别终端窗口临时拉取依赖，也可维持系统代理，并在当前 Shell 中临时导出 <code>http_proxy</code> 与 <code>https_proxy</code> 环境变量。</li><li>连接公司 SSL VPN 或高校内网场景：切勿在公司 VPN 已连接的状态下同时开启全局接管默认路由的 TUN 模式，两套虚拟网卡争夺路由表会导致公司内网与外网同时瘫痪。此时应当切回浏览器“系统代理”，或在 TUN 配置中把内网网段与公司域名明确加入直连排除列表。</li><li>本地虚拟机、Docker 与局域网设备互通场景：开启 TUN 后若遇到宿主机访问局域网 NAS 或本地测试端口变慢，务必检查配置头部是否完整放行了私有保留网段（<code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>、<code>192.168.0.0/16</code> 与 <code>127.0.0.0/8</code>）直连，并避免盲目开启过于激进的严格路由（<code>strict-route</code>）选项。对于使用 Windows WSL2 的开发者，还可在用户目录配置镜像网络模式以进一步简化宿主机与子系统间的端口互通。</li></ul>
+        
+        
+        
+      </section>
+        
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>系统代理和 TUN 模式可以同时打开吗？这样是不是更保险？</h3>
+            <p>并不推荐同时开启。虽然多数现代客户端允许两者并存，但同时开启会让支持系统代理的软件走本地HTTP端口，不支持的软件走TUN虚拟网卡。一旦两边触发的DNS解析或规则嗅探顺序略有不同，排查起连接异常会变得十分复杂，日常根据需要二选一即可。</p>
+          </article><article class="faq-item">
+            <h3>开启 TUN 模式后，国内视频软件、微信和网盘流量会不会也全部绕道境外耗费月流量？</h3>
+            <p>不会。开启TUN只是让代理内核具备了“接管全机所有数据包”的能力，并非把所有流量都送往境外节点。只要配置文件中保留了完整的国内直连规则集（如 Geosite:CN 与 GeoIP:CN），国内应用的请求在毫秒级匹配后会直接从物理网卡直连发出，不经过境外节点也不计入机场流量。</p>
+          </article><article class="faq-item">
+            <h3>为什么在 Windows 上开启 TUN 模式前软件总提示安装服务模式（Service Mode）？</h3>
+            <p>在操作系统中创建虚拟网卡并改写全局路由表属于高权限系统操作。普通用户态启动的桌面程序没有修改网络栈的权限，因此需要通过服务组件（Windows Service）或管理员权限来合法创建虚拟接口。macOS上对应的授权步骤则是批准 System Extension 系统网络扩展。</p>
+          </article><article class="faq-item">
+            <h3>开启 TUN 模式后，偶尔出现终端仍然报连接超时是怎么回事？</h3>
+            <p>首先检查该终端进程是否在此之前已经缓存了失败的 DNS 记录，或软件内置的环境变量里遗留了一个已经失效的旧代理端口（例如以前手动写进配置文件的 127.0.0.1 旧端口）。清理终端里残留的代理环境变量并重启终端窗口，通常就能恢复正常走 TUN 接管。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#system-proxy-architecture">一、系统 HTTP/SOCKS 代理的本质：应用层“通知栏”与失灵盲区</a></li><li><a class="toc-link" href="#tun-virtual-nic-mechanism">二、TUN 虚拟网卡模式：在三层 IP 路由栈实现全机透明接管</a></li><li><a class="toc-link" href="#cross-platform-selection-guide">三、跨平台客户端与四大典型工作流模式选择建议</a></li><li><a class="toc-link" href="#faq-section">核心问答（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/windows-client-tun-and-uwp-loopback/">D-15 · 检查机场客户端兼容性（Windows 实操篇）：内核校验、UWP 回环、系统代理残留与 WSL2 互通</a><span>客户端实操 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/macos-network-extension-and-shell-proxy/">D-16 · 长期套餐周期选择与macOS桌面代理实务：网络扩展授权、终端联动与唤醒自愈</a><span>客户端实操 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/linux-desktop-and-server-proxy-workflow/">D-17 · 如何判断节点异常与本地网络故障？Linux透明环境部署与五层隔离排障法</a><span>客户端实操 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/clients/windows/">Windows客户端手册</a><span>Clash Verge/v2rayN配置、TUN模式与UWP回环</span></li><li class="rail-link-item"><a href="/articles/">情报研究更新索引</a><span>查阅全部20篇研究问题档案</span></li><li class="rail-link-item"><a href="/brands/">23家机场品牌档案</a><span>对照实际建档服务商参数</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

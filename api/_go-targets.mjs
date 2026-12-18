@@ -1,0 +1,26 @@
+// 自动生成自受控数据源 src/data/services.json，仅限服务端 302 重定向使用
+export const GO_TARGETS = {
+  "shandianshu": "https://chenpin.shandianshuaff.com/#/?code=m28TvPVX",
+  "dalaoyun": "https://chenpin01.dalaoyunaff.com/#/?code=GQ6CL6Km",
+  "huanqiuti": "https://chenpingan01.huanqiutiaff.com/#/?code=FGCcYdFo",
+  "yunjiexian": "https://chenpinga.yunjiexianaff.com/#/?code=rTCMGvQT",
+  "liulianyun": "https://chenpingan.liulianyunaff.com/#/?code=7pdjs9zt",
+  "shenxingjiasu": "https://chenpingan01.shenxingaff.com/#/?code=RZ48f9wP",
+  "jilianyun": "https://haozevpn.jlyvipaff.com/#/?code=6h2TMD5b",
+  "yinxingren": "https://lw.invisibleaff.com/#/?code=8msgQBgl",
+  "guangnianti": "https://gnt001.gntvipaff.cc/#/?code=rN3ybxa7",
+  "shanyue": "https://koolykh88.flashleapaff.com/#/?code=vIqdvntr",
+  "sujie": "https://pygllc.speedworldaff.cc/#/?code=ll8LjYBJ",
+  "guangsuyun": "https://hu8jnfv.gsyvipaff.com/#/?code=vELLETdq",
+  "kunpengjiasu": "https://kunpengjiasu.com/#/register?code=oBWoiCcv",
+  "feiv": "https://xz.flyvaff.com/#/?code=MfoDYZhb",
+  "muguangjiasu": "https://njn.twilightaff.com/#/?code=AwUDlUfF",
+  "xingdaomeng": "https://rweqr.xdmttt4.click/#/?code=lSVhHFnY",
+  "ermaoyun": "https://server.ermaotztz3.homes/#/?code=Vf45aB7S",
+  "lingdongyun": "https://xv.lingdongaff.com/#/?code=o90hdEVFl",
+  "bianyuanjiedian": "https://wep.edgenovaaff.com/#/?code=papME7sh",
+  "langwang": "https://sa.wavenetaff.com/#/?code=SYKgKyc7",
+  "tiziyun": "https://hz.ladderaff.com/#/?code=F0toRraB",
+  "shunyun": "https://ddd.jichang.best/#/register?code=weN73kGq",
+  "yuntu": "https://super.ytjcok.org/#/register?code=BKvuyYJI"
+};

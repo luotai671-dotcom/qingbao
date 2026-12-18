@@ -1,0 +1,15 @@
+{
+  "name": "airport-intelligence-observatory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "机场情报观察站 (AIRPORT INTELLIGENCE OBSERVATORY) — 独立网络架构观察、服务商透明档案与跨境连接技术资料库",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node server/server.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

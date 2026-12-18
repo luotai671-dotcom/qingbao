@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scamalytics 使用教程：评估机场落地IP风控分值 | 机场情报观察站</title>
+  <meta name="description" content="教您使用 Scamalytics 查询代理节点出口 IP 的 Fraud Score 欺诈评分，判断为什么访问 ChatGPT、Claude 或注册海外服务频繁遭遇验证拦截。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/tools/scamalytics/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="Scamalytics 使用教程：评估机场落地IP风控分值 | 机场情报观察站">
+  <meta property="og:description" content="教您使用 Scamalytics 查询代理节点出口 IP 的 Fraud Score 欺诈评分，判断为什么访问 ChatGPT、Claude 或注册海外服务频繁遭遇验证拦截。">
+  <meta property="og:url" content="https://jichangqingbao.click/tools/scamalytics/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — Scamalytics 使用教程：评估机场落地IP风控分值 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Scamalytics 使用教程：评估机场落地IP风控分值 | 机场情报观察站">
+  <meta name="twitter:description" content="教您使用 Scamalytics 查询代理节点出口 IP 的 Fraud Score 欺诈评分，判断为什么访问 ChatGPT、Claude 或注册海外服务频繁遭遇验证拦截。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Scamalytics 使用教程与结果分析","description":"教您使用 Scamalytics 查询代理节点出口 IP 的 Fraud Score 欺诈评分，判断为什么访问 ChatGPT、Claude 或注册海外服务频繁遭遇验证拦截。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/tools/scamalytics/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"网络工具实验室","item":"https://jichangqingbao.click/lab/network-tools/"},{"@type":"ListItem","position":3,"name":"Scamalytics","item":"https://jichangqingbao.click/tools/scamalytics/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Scamalytics 查出来节点评分有 65 分，是不是代表我的电脑或隐私不安全？","acceptedAnswer":{"@type":"Answer","text":"不是的。Fraud Score 衡量的是“目标网站看这个出口 IP 像不像公共多人共享代理或历史被爬虫滥用过”，它反映的是这台境外出口服务器的外部信誉，并不代表你的本机设备中了木马或密码被泄露。"}},{"@type":"Question","name":"为什么同一家机场的日本节点评分只有 10 分，而新加坡节点却高达 80 分？","acceptedAnswer":{"@type":"Answer","text":"服务商在不同国家往往采购自不同的上游落地机房供应商。可能正好有很多用户集中使用该新加坡节点挂自动脚本或高频请求敏感服务，拉高了该出口 IP 的风控分值，此时手动切换并锁定评分低的日本节点即可。"}},{"@type":"Question","name":"免费机场节点在 Scamalytics 上通常多少分？","acceptedAnswer":{"@type":"Answer","text":"公开传播的免费梯子和万人共享节点池绝大多数都在 75 至 100 分的红色极高风险区，因为它们长期被自动化薅羊毛工具与扫描器高强度占满。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link is-active" href="/lab/network-tools/" aria-current="page">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/lab/network-tools/">网络工具实验室</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Scamalytics</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">TOOL GUIDE // IP风险与纯净度评分</span>
+          <h1 class="page-title">Scamalytics — 原理讲解、实操步骤与结果分析教程</h1>
+          <p class="page-lead">专门用于评估公网 IP 欺诈风险分值（Fraud Score）、匿名代理标记与黑名单历史的信誉检测工具。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：官方工具规范与观察站实操流程</span>
+            <span>最近更新：2026-12-18</span>
+            <span>工具分类：IP风险与纯净度评分</span>
+          </div>
+          <div class="hero-actions" style="margin-top:12px;">
+            <a class="btn btn-primary" href="https://scamalytics.com/ip" target="_blank" rel="noopener noreferrer">访问官方网站入口</a>
+            <a class="btn btn-outline" href="/lab/network-tools/">返回工具实验室全集</a>
+          </div>
+        </header>
+
+        <section class="section-block article-prose" id="tool-intro">
+          <div class="section-head"><h2>一、Scamalytics 欺诈评分在解决人机验证死循环中的实战意义</h2></div>
+          <p>当你连上某个代理节点却发现 Google 搜索不断弹出九宫格验证码、Cloudflare 页面始终停留在“正在验证您是否是真人”，或者 AI 工具频繁报错拒绝服务时，问题多半出在当前出口 IP 的“历史信誉”上。Scamalytics 正是一款在反欺诈与跨境业务领域被广泛参照的 IP 风险评估数据库。</p><p>它不仅能显示 IP 的基础地理和 ASN 信息，核心功能在于给出一个直观的 0 至 100 风险评分（Fraud Score）以及对应风险等级，帮助用户快速识别一条共享节点出口是否已被大量爬虫或恶意注册账号严重污染。</p><p>对于需要稳定操作 <a href="/ai/chatgpt/">ChatGPT</a>、<a href="/ai/claude/">Claude</a> 或 <a href="/ai/perplexity/">Perplexity</a> 等强 Cloudflare 防护站点的用户而言，在绑定长期策略组前用 Scamalytics 筛除明显红区高危节点，能够大幅降低账号无端触发审查的风险。</p><p>同时，对于经常遇到跨境电商后台验证、海外 SaaS 团队协同或支付网关风控拦截的办公人群，先在 Scamalytics 对常用出口做一次基线摸底，也能避免把时间浪费在反复重装浏览器或怀疑本地电脑中毒的无意义排查上。</p>
+        </section>
+
+        <section class="section-block article-prose" id="tool-principle">
+          <div class="section-head"><h2>二、蜜罐日志、商业风控特征库与机器学习打分机制</h2></div>
+          <p>Scamalytics 通过汇总全球海量商业网站、在线支付网关、论坛反垃圾防火墙及分布在全球的诱捕蜜罐节点上报的历史异常登录与欺诈拦截日志，结合大数据机器学习模型对各个公网 IPv4 及 IPv6 段进行动态风险评分。</p><p>同时，它还会比对公开的商业 VPN/Proxy 已知出口特征库、Tor 匿名中继列表以及公共数据中心托管 IP 段标签（Datacenter / Server / Public Proxy），综合评估该 IP 地址在互联网上承载多人共享匿名代理或自动化攻击脚本的概率。</p><p>需要理解的是，单个节点的评分不仅取决于它自己的历史，有时还受同一 <code>/24</code> 乃至 <code>/16</code> 相邻子网段内其他租户行为的“邻居污染效应”拖累——若该廉价机房常年聚集了大量批量注册机，整段 IP 的基准分数都会居高不下。</p><p>另一方面，Scamalytics 的评分模型并非一成不变，它会随时间推移对最近三十至九十天内的拦截频次动态加权与衰减。如果一家服务商新替换了落地机器池或者上游供应商清洗了历史滥用租户，同一组节点几周后的风险分数也可能明显回落；反之，某些曾经非常干净的小众机房，若近期突然流入大批高并发采集流量，其分值也会在短期内急速攀升。</p>
+        </section>
+
+        <section class="section-block article-prose" id="tool-steps">
+          <div class="section-head"><h2>三、从获取节点出口到解读风险标记的四步检验操作</h2></div>
+          <ol class="step-list">
+            <li>第一步：先通过 <a href="/tools/ipinfo/">IPinfo.io 教程</a> 获取你当前所连代理节点的真实公网出口 IP 地址（或者打开机场客户端日志确认当前落地 IP）并复制。</li><li>第二步：打开浏览器访问 <code>https://scamalytics.com/ip</code>，也可以直接在地址栏拼接访问 <code>https://scamalytics.com/ip/你的出口IP</code>，避开首页重复输入环节。</li><li>第三步：观察页面顶部的数值仪表盘（0–100 分）与色带分级（从 Green Low Risk 到 Red Very High Risk），读清概括结论中的主要扣分项原因说明。</li><li>第四步：向下滚动仔细检查明细表格里的 <code>Proxy</code>、<code>VPN</code>、<code>Server</code>、<code>Tor Exit Node</code> 与 <code>Public Proxy</code> 等布尔判定标签，区分究竟是普通的“机房属性（Server: Yes）”还是已被列入“公开免费代理/高危滥用（Public Proxy: Yes）”。</li><li>第五步：如果测出某一条常用地区节点分值超过 70 分且日常确实频弹人机挑战，在同一家服务商节点列表切换到同区或邻近地区备用节点（如从美西切换日本/新加坡），再次重复检测对比择优锁定。</li>
+          </ol>
+        </section>
+
+        <section class="section-block article-prose" id="tool-results">
+          <div class="section-head"><h2>四、Fraud Score 0–100 分段区间与布尔属性判读参考</h2></div>
+          <p>阅读 Scamalytics 风险评分时应当结合实际使用场景理性看待，不可机械套用单一数字一票否决，需重点区分“普通数据中心中低风险”与“重度共享污染红区”：</p><p>除了数字仪表盘本身，页面下方的布尔属性表往往更能说明问题：例如 <code>Server: Yes</code> 在商用专线机场里属于正常物理机房特征，真正需要警惕的是同时出现 <code>Public Proxy: Yes</code> 或多个黑名单库连续命中。对照以下四个分值区间，可以快速制定节点的留用与替换策略：</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Fraud Score 区间</th><th>风险分级</th><th>常见原因分析</th><th>对日常使用的影响建议</th></tr></thead>
+              <tbody>
+                <tr><td>0 – 25 分</td><td>低风险（Low Risk）</td><td>复用率较低、少有恶意爬虫记录的清洁机房或 ISP 段</td><td>打开 AI 工具、Cloudflare 站与海外办公非常顺畅，验证码极少</td></tr><tr><td>26 – 50 分</td><td>中等风险（Medium Risk）</td><td>常规公共云商托管段或存在一定多人共享行为</td><td>普通网页与视频完全正常，部分高敏站点偶发轻度人机验证</td></tr><tr><td>51 – 75 分</td><td>高风险（High Risk）</td><td>大量用户高频共享出口、或邻近子网有过批量注册行为</td><td>ChatGPT / Claude 易弹挑战，Google 搜索偶尔出现验证</td></tr><tr><td>76 – 100 分</td><td>极高风险（Very High Risk）</td><td>常为万人免费节点池、公共代理列表或遭严重滥用 IP</td><td>极易被 Cloudflare 直接屏蔽访问，强烈建议换区切换清洁节点</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-block article-prose is-mist" id="tool-limits">
+          <div class="section-head"><h2>五、商业黑盒风控差异、动态负载波动与客观边界提醒</h2></div>
+          <ul>
+            <li>Scamalytics 是第三方独立商业反欺诈参考模型，并非 Google、OpenAI、Anthropic 或主流流媒体官方内部使用的唯一风控黑盒库；实践中常见一个 Scamalytics 评分为 0 的节点依然因为目标平台自建商业黑名单或所在地区未开放而被拒，一切以目标站点实际连通验证为准。</li><li>不要陷入盲目“唯分数论”陷阱：部分全新冷门小厂机房或大云新回收段因为缺乏正面正向历史记录，评分未必极低但实际用起来完全顺畅；相反某些历史评分低但昨晚刚被某个大客户跑了半小时爬虫的 IP 也可能瞬间在目标站翻车。</li><li>部分建档服务商会在同一节点名称背后挂接动态负载均衡或多线出口池，今天查出来的出口 IP 与明天未必完全一致；如果使用强依赖固定 IP 的敏感业务，建议每次登录重要账密前花几秒钟确认出口无异常跳转。</li><li>网页版同样对来自高频自动抓取或已知高风险端点的查询请求有限制，如访问 Scamalytics 自身也弹出验证页，刚好侧面印证您当前挂着的这条节点声誉已经极差，建议立即更换节点。</li>
+          </ul>
+        </section>
+
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 3 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>Scamalytics 查出来节点评分有 65 分，是不是代表我的电脑或隐私不安全？</h3>
+            <p>不是的。Fraud Score 衡量的是“目标网站看这个出口 IP 像不像公共多人共享代理或历史被爬虫滥用过”，它反映的是这台境外出口服务器的外部信誉，并不代表你的本机设备中了木马或密码被泄露。</p>
+          </article><article class="faq-item">
+            <h3>为什么同一家机场的日本节点评分只有 10 分，而新加坡节点却高达 80 分？</h3>
+            <p>服务商在不同国家往往采购自不同的上游落地机房供应商。可能正好有很多用户集中使用该新加坡节点挂自动脚本或高频请求敏感服务，拉高了该出口 IP 的风控分值，此时手动切换并锁定评分低的日本节点即可。</p>
+          </article><article class="faq-item">
+            <h3>免费机场节点在 Scamalytics 上通常多少分？</h3>
+            <p>公开传播的免费梯子和万人共享节点池绝大多数都在 75 至 100 分的红色极高风险区，因为它们长期被自动化薅羊毛工具与扫描器高强度占满。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#tool-intro">一、Scamalytics 欺诈评分在解决人机验证死循环中的实战意义</a></li><li><a class="toc-link" href="#tool-principle">二、蜜罐日志、商业风控特征库与机器学习打分机制</a></li><li><a class="toc-link" href="#tool-steps">三、从获取节点出口到解读风险标记的四步检验操作</a></li><li><a class="toc-link" href="#tool-results">四、Fraud Score 0–100 分段区间与布尔属性判读参考</a></li><li><a class="toc-link" href="#tool-limits">五、商业黑盒风控差异、动态负载波动与客观边界提醒</a></li><li><a class="toc-link" href="#faq-section">六、常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/dns-leak-and-fakeip-routing-guide/">D-09 · DNS泄漏如何检测？Fake-IP与Redir-Host分流模式解析与防泄漏验证操作</a><span>DNS与分流 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/ai-services-ip-purity-and-region-unlock/">D-12 · 出口 IP 归属与纯净度排查：面向 ChatGPT、Claude 与 Gemini 的风控解析与工具联动</a><span>AI 与应用场景 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室总览</a><span>查看全部11款工具与预算模拟器</span></li><li class="rail-link-item"><a href="/tools/ipinfo/">IPinfo.io 使用教程</a><span>IP归属与ASN查询</span></li><li class="rail-link-item"><a href="/tools/bgphe/">BGPHE.NET 使用教程</a><span>ASN互联与上游路由分析</span></li><li class="rail-link-item"><a href="/tools/ping0/">Ping0.cc 使用教程</a><span>综合出口与双ISP属性检测</span></li><li class="rail-link-item"><a href="/tools/browserleaks/">BrowserLeaks 使用教程</a><span>WebRTC与浏览器隐私泄露体检</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

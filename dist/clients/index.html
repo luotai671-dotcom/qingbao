@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一级客户端教程中心（Windows / macOS / Linux / Android / iOS / iPadOS） | 机场情报观察站</title>
+  <meta name="description" content="机场情报观察站六大平台客户端教程总入口：涵盖 Windows、macOS、Linux、Android、iOS 与 iPadOS 软件选型、安全下载、VLESS 订阅导入、DNS/TUN 设置及错误码修复。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/clients/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="一级客户端教程中心（Windows / macOS / Linux / Android / iOS / iPadOS） | 机场情报观察站">
+  <meta property="og:description" content="机场情报观察站六大平台客户端教程总入口：涵盖 Windows、macOS、Linux、Android、iOS 与 iPadOS 软件选型、安全下载、VLESS 订阅导入、DNS/TUN 设置及错误码修复。">
+  <meta property="og:url" content="https://jichangqingbao.click/clients/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — 一级客户端教程中心（Windows / macOS / Linux / Android / iOS / iPadOS） | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="一级客户端教程中心（Windows / macOS / Linux / Android / iOS / iPadOS） | 机场情报观察站">
+  <meta name="twitter:description" content="机场情报观察站六大平台客户端教程总入口：涵盖 Windows、macOS、Linux、Android、iOS 与 iPadOS 软件选型、安全下载、VLESS 订阅导入、DNS/TUN 设置及错误码修复。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"一级客户端教程中心：六大操作系统代理安装、配置与排障总览","description":"机场情报观察站六大平台客户端教程总入口：涵盖 Windows、macOS、Linux、Android、iOS 与 iPadOS 软件选型、安全下载、VLESS 订阅导入、DNS/TUN 设置及错误码修复。","url":"https://jichangqingbao.click/clients/","inLanguage":"zh-CN","dateModified":"2026-12-18"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"一级客户端教程中心：六大操作系统代理安装、配置与排障总览","item":"https://jichangqingbao.click/clients/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Windows 和 macOS 客户端教程的操作步骤为什么不能直接相互套用？","acceptedAnswer":{"@type":"Answer","text":"两者的底层系统网络权限模型完全不同：Windows 依赖 Service Mode（Windows 服务）驱动 Wintun 虚拟网卡，并且常要应对 UWP 应用回环限制与 WSL2 镜像网络配置；而 macOS 依赖 Gatekeeper 签名放行、System Extension 网络扩展审批、~/.zshrc 终端函数及 fake-ip-filter 保护 AirDrop 隔空投送不被阻断。"}},{"@type":"Question","name":"iPhone（iOS）和 iPad（iPadOS）都是苹果系统，客户端教程重点有哪些差异？","acceptedAnswer":{"@type":"Answer","text":"虽然两者均受限于约 50MB 的 NEPacketTunnelProvider 网络扩展内存红线，但 iOS 侧重蜂窝 5G 与 Wi-Fi 切换下的「按需连接（On Demand）」自动化和单手轻量规则；而 iPadOS 更聚焦横屏多栏客户端体验、台前调度/分屏多应用同时联网、iCloud 跨 Mac 同步及无线随航（Sidecar）局域网兼容。"}},{"@type":"Question","name":"如何在电脑、手机与平板多台设备上共用同一家机场套餐，会触发并发封号吗？","acceptedAnswer":{"@type":"Answer","text":"因为全库 23 家服务商均统一支持 VLESS 通用订阅架构，技术上可以在多台设备各自安装对应客户端同时导入使用；但能否长期稳妥同时在线，取决于该服务商在官网设定的「同时在线设备数 / 最大并发 IP 上限」规则（一般多台同宽带共用同一公网出口较宽松，跨地区多拨需核实详情）。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/tech/iepl/">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link is-active" href="/clients/" aria-current="page">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">一级客户端教程中心：六大操作系统代理安装、配置与排障总览</span>
+        </nav>
+      
+      <header class="page-header-card">
+        <span class="page-badge">CLIENT TUTORIAL HUB // ALL 6 PLATFORMS</span>
+        <h1 class="page-title">一级客户端教程中心：六大操作系统代理安装、配置与排障总览</h1>
+        <p class="page-lead">面向全库 23 家服务商统一支持的 VLESS 与 Reality 协议生态，为六大桌面及移动操作系统分别撰写独立实操手册——从官方校验安装、系统提权与分流治理到真实报错代码速查一应俱全。</p>
+        <div class="article-meta-bar">
+          <span>资料来源：机场情报观察站受控数据层</span>
+          <span>最近更新：2026-12-18</span>
+          <span>边界规范：未验证字段均如实标注</span>
+        </div>
+      </header>
+      <section class="section-block article-prose" id="clients-unified-architecture">
+        <div class="section-head"><h2>一、跨平台内核收敛现状：为什么全站彻底淘汰原版旧 Clash 客户端？</h2></div>
+        <p>随着全部 23 家建档服务商全面收敛至轻量化 <strong>VLESS</strong> 协议以及 <strong>XTLS Vision / Reality</strong> 抗探测特性，过去长期流行但早已停止维护的原版 Clash（包括原版 Clash for Windows、ClashX、Clash for Android）不仅在协议层面彻底掉队（无法识别新版订阅参数导致节点全超时），还伴随未知的历史软件供应链安全风险。</p><p>因此，观察站六大平台手册全面基于仍在积极维护的现代开源内核（<strong>Mihomo / Xray-core / sing-box</strong>）与苹果生态正版商业应用（<strong>Shadowrocket / Stash / Surge</strong>）构建，且坚持按照每一个操作系统的权限机制、网络沙箱与独有故障撰写完全差异化的操作指引。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="clients-core-principles">
+        <div class="section-head"><h2>二、配置全平台代理通用的三项核心安全与防漏原则</h2></div>
+        
+        <ul><li>1. 认准 GitHub 官方 Releases（含 SHA256 哈希核验）或海外区官方应用商店正版，绝不使用国内搜索广告捆绑安装包或未知签名整合包；iOS/iPadOS 严禁在手机顶部系统 iCloud 登录他人共享账号。</li><li>2. 日常默认启用「规则分流（Rule）」配合定期更新的 <code>.mrs</code> / <code>.srs</code> 二进制规则集，避免误开全局模式让国内音视频或网银应用绕远并白耗流量；多终端共用同一张订阅前先在品牌官网核清允许并发设备数。</li><li>3. 严密保管含账户 Token 的原始订阅链接，切忌将其明文发给陌生在线订阅转换工具或上传公共代码仓库；配置完成后搭配 <a href="/tools/dnsleaktest/">DNSLeakTest</a> 与 <a href="/tools/browserleaks/">BrowserLeaks</a> 做一次防泄漏核验。</li></ul>
+        
+        
+        
+      </section>
+      <section class="section-block" id="clients-six-os-grid">
+      <div class="section-head">
+        <h2>六大操作系统独立客户端完整手册</h2>
+        <span class="section-sub">6 OS TUTORIALS // ALL VLESS READY</span>
+      </div>
+      <p>点击进入对应操作系统的专属教程页（每篇均包含官方校验安装、系统权限授予、订阅导入、VLESS 核查、DNS/TUN 设置、真实错码表与安全卸载等全部 16 项完整实操规范）：</p>
+      <div class="hub-grid">
+        <a class="hub-card" href="/clients/windows/">
+              <strong>Windows客户端手册</strong>
+              <span>针对 Windows 10 与 Windows 11 桌面系统（含 UWP 沙箱及 WSL2 开发子系统），详尽拆解开源客户…</span>
+            </a><a class="hub-card" href="/clients/macos/">
+              <strong>macOS客户端手册</strong>
+              <span>面向 macOS Sonoma / Sequoia 等苹果桌面生态（覆盖 Apple Silicon 与 Intel 芯片）…</span>
+            </a><a class="hub-card" href="/clients/linux/">
+              <strong>Linux客户端手册</strong>
+              <span>覆盖 Ubuntu / Debian / Arch Linux 等主流发行版桌面及无界面服务器环境，深入讲解 mihomo …</span>
+            </a><a class="hub-card" href="/clients/android/">
+              <strong>Android客户端手册</strong>
+              <span>面向原生 Android 及主流国产定制 ROM（HyperOS / ColorOS / OriginOS / Harmon…</span>
+            </a><a class="hub-card" href="/clients/ios/">
+              <strong>iOS客户端手册</strong>
+              <span>针对 iPhone 与 iOS 闭源沙箱环境，详述正版海外区软件合规获取（严防系统 iCloud 锁机风险）、NEPacke…</span>
+            </a><a class="hub-card" href="/clients/ipados/">
+              <strong>iPadOS客户端手册</strong>
+              <span>面向 iPad Pro / iPad Air 等平板轻办公场景，围绕台前调度（Stage Manager）、Split Vi…</span>
+            </a>
+      </div>
+    </section>
+    <section class="section-block" id="clients-platform-matrix">
+      <div class="section-head">
+        <h2>全平台推荐客户端内核与系统接管机制总览表</h2>
+        <span class="section-sub">KERNEL &amp; TUN ARCHITECTURE</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>操作系统</th><th>主力推荐现代客户端</th><th>底层接管与权限机制</th><th>系统专属核心避坑重点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="/clients/windows/">Windows</a></td><td>Clash Verge Rev / v2rayN</td><td>Service Mode 服务驱动 Wintun 虚拟网卡</td><td>清理强退后的系统代理残留；开启 TUN 解决 UWP 与 WSL2 超时</td></tr>
+            <tr><td><a href="/clients/macos/">macOS</a></td><td>Clash Verge Rev / Stash / Surge</td><td>Gatekeeper + Helper / System Extension</td><td>区分 aarch64 与 x64；保留 <code>*.local</code> 放行保护 AirDrop 隔空投送</td></tr>
+            <tr><td><a href="/clients/linux/">Linux</a></td><td>sing-box / mihomo / Clash Verge Rev</td><td><code>setcap cap_net_admin</code> + systemd / nftables</td><td>化解 <code>systemd-resolved</code> 53 端口冲突与 Docker/apt 分流隔离</td></tr>
+            <tr><td><a href="/clients/android/">Android</a></td><td>FlClash / CMFA / v2rayNG</td><td>Android 原生 <code>VpnService</code> + 分应用代理</td><td>关闭系统「私人 DNS」，在国产 ROM 锁定后台与电池无限制</td></tr>
+            <tr><td><a href="/clients/ios/">iOS</a></td><td>Shadowrocket / Stash / Quantumult X</td><td><code>NEPacketTunnelProvider</code> 约 50MB 扩展内存墙</td><td>切勿在主设置登录共享 iCloud；精简规则防闪断并配按需连接</td></tr>
+            <tr><td><a href="/clients/ipados/">iPadOS</a></td><td>Stash / Shadowrocket / Loon</td><td>大屏横屏多任务网络扩展 + iCloud 规则同步</td><td>台前调度多窗口并发兼顾轻量化规则，保护无线随航发现域</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="section-block is-mist" id="clients-fault-shortcuts">
+      <div class="section-head">
+        <h2>购后配置验收、防泄漏检查与多系统排障快捷通道</h2>
+        <span class="section-sub">POST-SETUP VERIFICATION</span>
+      </div>
+      <div class="portal-links-row">
+        <a class="btn btn-sm btn-primary" href="/knowledge/troubleshooting/">五步网络故障排查决策树</a>
+        <a class="btn btn-sm btn-dark" href="/tools/dnsleaktest/">DNSLeakTest 防泄漏检测</a>
+        <a class="btn btn-sm btn-outline" href="/tools/browserleaks/">BrowserLeaks WebRTC 自检</a>
+        <a class="btn btn-sm btn-outline" href="/tools/fault-diagnosis/">命令行 curl 隧道诊断</a>
+        <a class="btn btn-sm btn-outline" href="/brands/">回到 23 家机场品牌档案</a>
+      </div>
+    </section>
+      
+      <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 3 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>Windows 和 macOS 客户端教程的操作步骤为什么不能直接相互套用？</h3>
+            <p>两者的底层系统网络权限模型完全不同：Windows 依赖 Service Mode（Windows 服务）驱动 Wintun 虚拟网卡，并且常要应对 UWP 应用回环限制与 WSL2 镜像网络配置；而 macOS 依赖 Gatekeeper 签名放行、System Extension 网络扩展审批、<code>~/.zshrc</code> 终端函数及 <code>fake-ip-filter</code> 保护 AirDrop 隔空投送不被阻断。</p>
+          </article><article class="faq-item">
+            <h3>iPhone（iOS）和 iPad（iPadOS）都是苹果系统，客户端教程重点有哪些差异？</h3>
+            <p>虽然两者均受限于约 50MB 的 <code>NEPacketTunnelProvider</code> 网络扩展内存红线，但 iOS 侧重蜂窝 5G 与 Wi-Fi 切换下的「按需连接（On Demand）」自动化和单手轻量规则；而 iPadOS 更聚焦横屏多栏客户端体验、台前调度/分屏多应用同时联网、iCloud 跨 Mac 同步及无线随航（Sidecar）局域网兼容。</p>
+          </article><article class="faq-item">
+            <h3>如何在电脑、手机与平板多台设备上共用同一家机场套餐，会触发并发封号吗？</h3>
+            <p>因为全库 23 家服务商均统一支持 VLESS 通用订阅架构，技术上可以在多台设备各自安装对应客户端同时导入使用；但能否长期稳妥同时在线，取决于该服务商在官网设定的「同时在线设备数 / 最大并发 IP 上限」规则（一般多台同宽带共用同一公网出口较宽松，跨地区多拨需核实详情）。</p>
+          </article>
+    </div>
+  </section>
+      <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#clients-unified-architecture">一、跨平台内核收敛现状：为什么全站彻底淘汰原版旧 Clash 客户端？</a></li><li><a class="toc-link" href="#clients-core-principles">二、配置全平台代理通用的三项核心安全与防漏原则</a></li><li><a class="toc-link" href="#clients-six-os-grid">六大操作系统独立手册</a></li><li><a class="toc-link" href="#clients-platform-matrix">全平台客户端内核总览表</a></li><li><a class="toc-link" href="#clients-fault-shortcuts">购后验收与排障捷径</a></li><li><a class="toc-link" href="#faq-section">常见问题与边界说明</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/dossier/windows-client-tun-and-uwp-loopback/">D-15 · 检查机场客户端兼容性（Windows 实操篇）：内核校验、UWP 回环、系统代理残留与 WSL2 互通</a><span>客户端实操 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/macos-network-extension-and-shell-proxy/">D-16 · 长期套餐周期选择与macOS桌面代理实务：网络扩展授权、终端联动与唤醒自愈</a><span>客户端实操 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/ios-ipados-vpn-profile-and-battery/">D-18 · iOS与iPadOS移动客户端长期优化：内存红线控制、规则瘦身与后台保活</a><span>客户端实操 · 8 分钟</span></li><li class="rail-link-item"><a href="/dossier/android-per-app-proxy-and-private-dns/">D-19 · Android端分应用代理与私人DNS协同治理：防后台查杀与切网恢复实践</a><span>客户端实操 · 8 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/vless-compatibility/">VLESS与Reality兼容清单</a><span>查看核心版本与迁移避坑对照</span></li><li class="rail-link-item"><a href="/knowledge/troubleshooting/">网络知识与故障排查树</a><span>五步定位订阅失败与断网问题</span></li><li class="rail-link-item"><a href="/lab/ai-tools/">AI工具观察（12款指南）</a><span>AI 软件与编程 IDE 联网接管指南</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

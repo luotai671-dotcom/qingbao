@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IEPL专线技术原理与11家建档IEPL服务商全览 | 机场情报观察站</title>
+  <meta name="description" content="深度剖析IEPL国际以太网专线在跨境代理架构中的二层透传机制、境内多线内网聚合优化及选型核查指标，关联全库11家IEPL建档服务商。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  
+  
+  <link rel="canonical" href="https://jichangqingbao.click/tech/iepl/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="机场情报观察站">
+  <meta property="og:title" content="IEPL专线技术原理与11家建档IEPL服务商全览 | 机场情报观察站">
+  <meta property="og:description" content="深度剖析IEPL国际以太网专线在跨境代理架构中的二层透传机制、境内多线内网聚合优化及选型核查指标，关联全库11家IEPL建档服务商。">
+  <meta property="og:url" content="https://jichangqingbao.click/tech/iepl/">
+  <meta property="og:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <meta property="og:image:alt" content="机场情报观察站 — IEPL专线技术原理与11家建档IEPL服务商全览 | 机场情报观察站">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="IEPL专线技术原理与11家建档IEPL服务商全览 | 机场情报观察站">
+  <meta name="twitter:description" content="深度剖析IEPL国际以太网专线在跨境代理架构中的二层透传机制、境内多线内网聚合优化及选型核查指标，关联全库11家IEPL建档服务商。">
+  <meta name="twitter:image" content="https://jichangqingbao.click/assets/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <meta name="theme-color" content="#1F2124">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"机场情报观察站","alternateName":"AIRPORT INTELLIGENCE OBSERVATORY","url":"https://jichangqingbao.click/","logo":"https://jichangqingbao.click/assets/logo.svg","email":"editorial@jichangqingbao.click","description":"机场情报观察站（jichangqingbao.click）聚焦跨境网络线路架构、IEPL/IPLC专线与VLESS协议技术拆解，建立23家服务商结构化价格与协议档案及六端客户端实操手册。"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"IEPL专线技术全解：二层以太网透传原理、带宽复用机制与跨境通道评估","description":"深度剖析IEPL国际以太网专线在跨境代理架构中的二层透传机制、境内多线内网聚合优化及选型核查指标，关联全库11家IEPL建档服务商。","inLanguage":"zh-CN","datePublished":"2026-12-18","dateModified":"2026-12-18","author":{"@type":"Organization","name":"机场情报观察站"},"publisher":{"@type":"Organization","name":"机场情报观察站","url":"https://jichangqingbao.click/","logo":{"@type":"ImageObject","url":"https://jichangqingbao.click/assets/logo.svg"}},"mainEntityOfPage":"https://jichangqingbao.click/tech/iepl/","image":"https://jichangqingbao.click/assets/og-cover.svg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"情报观察首页","item":"https://jichangqingbao.click/"},{"@type":"ListItem","position":2,"name":"专线传输架构","item":"https://jichangqingbao.click/tech/iepl/"},{"@type":"ListItem","position":3,"name":"IEPL专线技术全解：二层以太网透传原理、带宽复用机制与跨境通道评估","item":"https://jichangqingbao.click/tech/iepl/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"IEPL 专线节点是不是在客户端测 Ping 延迟一定非常低且不会超时？","acceptedAnswer":{"@type":"Answer","text":"不一定。一方面，许多入口中继服务器会主动禁用 ICMP Ping 回应以防止恶意端口扫描，因此传统 Ping 超时不代表节点故障；另一方面，如果用户的本地网络跨省跨网访问某个远距离入口，第一跳公网延迟依然会叠加到总延迟上。判断可用性应看代理内核实际的 HTTP/TLS 握手响应时间。"}},{"@type":"Question","name":"8元起步的 IEPL 服务商与25元起步的 IEPL 服务商技术原理相同吗？","acceptedAnswer":{"@type":"Answer","text":"二层专线传输的基本通信原理是一致的，价差主要源于不同服务商分配给基础套餐的月流量总额、设备并发数限制、境外落地成本以及单机用户复用率控制策略。具体规格指标需在各自官网套餐卡片中对比核实。"}},{"@type":"Question","name":"IEPL 线路会受到本地路由器或客户端 DNS 设置的影响吗？","acceptedAnswer":{"@type":"Answer","text":"会严重受到影响。IEPL 只负责把已经建立加密隧道的数据稳妥送达境外中继；如果本地客户端没有正确接管域名解析，域名在出门第一步就被污染了，数据包照样无法正确打开目标网页。建议同步参阅 DNS 解析与防泄漏指南优化配置。"}},{"@type":"Question","name":"标注 IEPL 的服务商在机场情报观察站一共有多少家？","acceptedAnswer":{"@type":"Answer","text":"在全库23家统一建档服务商中，共有11家标注为 IEPL 或混合 IEPL（含闪电鼠、大佬云、环球梯、云界线、榴莲云、神行加速、极连云、光年梯、闪跃、飞V、二猫云），覆盖8元至25元多个预算梯队。"}}]}</script>
+</head>
+<body>
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="/">
+      <img src="/assets/favicon.svg" alt="机场情报观察站图标" width="28" height="28">
+      <span>机场情报观察站</span>
+    </a>
+    <button type="button" class="mobile-menu-btn" data-drawer-open aria-controls="left-nav-drawer" aria-expanded="false">
+      <span>导航栏目</span>
+    </button>
+  </header>
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+
+  <div class="shell-grid">
+    <aside id="left-nav-drawer" class="left-rail" aria-label="全站导航栏">
+      <div class="left-brand-box">
+        <a class="left-brand-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo.svg" alt="机场情报观察站 Logo" width="214" height="38">
+        </a>
+        <button type="button" class="drawer-close-btn" data-drawer-close>关闭</button>
+      </div>
+
+      <div class="left-status-strip">
+        <span class="status-dot">ARCHIVE LIVE</span>
+        <span>23家 · 20研报</span>
+      </div>
+
+      <nav class="nav-groups" aria-label="主分类导航">
+        <section class="nav-group" data-group="briefing" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>
+            <span>情报总览与名录</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/">
+              <span>情报观察首页</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/brands/">
+              <span>机场品牌档案</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/recommendations/">
+              <span>机场推荐研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/2027-airport-recommendation/">
+              <span>2027机场推荐</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/rankings/">
+              <span>机场综合排行</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/reviews/">
+              <span>机场综合评测</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="market" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>价格、套餐与选型</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/pricing/">
+              <span>机场价格观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/plans/">
+              <span>机场套餐分析</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/budget-free/">
+              <span>免费与低价机场</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/coupons/">
+              <span>品牌优惠码整理</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/scenarios/">
+              <span>分场景选型指南</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/buying-guide/">
+              <span>机场选购指南</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="signal" data-has-active="1">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6H15.5M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+            <span>线路架构与协议</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link is-active" href="/tech/iepl/" aria-current="page">
+              <span>IEPL专线研究</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/iplc/">
+              <span>IPLC电路情报</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/vless-reality/">
+              <span>VLESS与Reality技术</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/tech/dns-diagnostics/">
+              <span>DNS与网络诊断</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="lab" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+            <span>实验室与客户端手册</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/lab/network-tools/">
+              <span>网络工具实验室</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/lab/ai-tools/">
+              <span>AI工具观察</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/">
+              <span>客户端教程中心</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/windows/">
+              <span>Windows客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/macos/">
+              <span>macOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/linux/">
+              <span>Linux客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/android/">
+              <span>Android客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ios/">
+              <span>iOS客户端手册</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/clients/ipados/">
+              <span>iPadOS客户端手册</span>
+            </a>
+          </li></ul>
+      </section><section class="nav-group" data-group="archives" data-has-active="0">
+        <button type="button" class="nav-group-header" data-nav-toggle aria-expanded="true">
+          <span class="nav-group-title-wrap">
+            <svg class="nav-group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+            <span>排障、研究与站务</span>
+          </span>
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="nav-group-list"><li>
+            <a class="nav-link" href="/knowledge/troubleshooting/">
+              <span>网络知识与故障排查</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/articles/">
+              <span>情报研究更新</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/airport-faq/">
+              <span>机场常见问题</span>
+            </a>
+          </li><li>
+            <a class="nav-link" href="/about/">
+              <span>关于研究站</span>
+            </a>
+          </li></ul>
+      </section>
+      </nav>
+
+      <div class="left-rail-foot">
+        <strong>编辑与披露说明</strong><br>
+        全库采用统一规格建档，直达入口经受控服务端分发，缺失参数均如实标注待核实。
+      </div>
+    </aside>
+
+    <main class="center-main" id="main-content">
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+          <a href="/">情报观察首页</a><span class="sep" aria-hidden="true">/</span><a href="/tech/iepl/">专线传输架构</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">T-01</span>
+        </nav>
+      
+      <article>
+        <header class="page-header-card">
+          <span class="page-badge">T-01 // 专线传输架构</span>
+          <h1 class="page-title">IEPL专线技术全解：二层以太网透传原理、带宽复用机制与跨境通道评估</h1>
+          <p class="page-lead">系统拆解 IEPL 国际以太网专线如何绕开公网国际出口拥塞，阐释二层帧封装、承诺速率与突发带宽机制，并附全库11家标注 IEPL 的服务商实景档案。</p>
+          <div class="article-meta-bar">
+            <span>资料来源：网络传输与协议工程档案</span>
+            <span>最近更新：2026-12-18</span>
+            <span>阅读时长：7 分钟</span>
+          </div>
+        </header>
+        <section class="section-block article-prose" id="iepl-l2-architecture">
+        <div class="section-head"><h2>一、IEPL 的二层以太网本质：摆脱公网 BGP 队列争抢的专有传输平面</h2></div>
+        <p>在跨境数据传输体系中，普通公网中转服务之所以在工作日夜晚和节假日频繁出现延迟飙升与页面卡死，根源在于所有公共互联网流量都必须经过运营商的三层公网国际出口路由器（BGP Peering）。这些公共出口在晚高峰期间承载着数以百万计的视频流、游戏更新包与普通网页请求，缓冲区极易溢出，进而引发大量 TCP 丢包和拥塞控制退避。</p><p>IEPL（International Ethernet Private Line，国际以太网专线）则由基础通信运营商在骨干传输网（常见基于 SDH/OTN 光传送网或分组传送网）上划出专用的二层以太网虚电路。数据包在进入服务商布置于境内的入口服务器后，封装为二层以太网帧直接穿过受保护的跨国私有通道抵达境外中继枢纽（例如香港、新加坡或日本数据中心），再由境外机器解封并转发给目标海外网站。因为核心跨境段与公共互联网出口物理或逻辑隔离，数据得以避开公网出口拥塞波峰。</p><p>与普通仅靠境外单台大带宽公网 VPS 硬扛跨境丢包的方案相比，IEPL 通道具备更可控的帧转发优先级、更少的跨国三层路由跳转次数，以及面对海缆局部波动时的调度弹性。在晚高峰八点至十一点之间，普通公网路由极易因国际出口丢包而产生明显卡顿，而二层专线链路则能维持较为平直的端到端延迟表现，这也正是许多注重实用性的<a href="/recommendations/">机场推荐研究</a>把是否具备稳定专线当作首要筛选维度之一的核心缘故。值得注意的是，市场上偶有渠道将普通公网中转也冠以专线名称，因此结合连续吞吐曲线自行复核依然必不可少。</p>
+        
+        
+        
+        
+      </section><section class="section-block article-prose" id="iepl-cir-pir-and-hybrid">
+        <div class="section-head"><h2>二、统计复用、承诺速率与「IEPL+内网专线」复合架构解析</h2></div>
+        <p>从网络调度经济学来看，IEPL 之所以能够覆盖从8元/月入门观察带到25元/月高阶带的广泛价格区间，很大程度上得益于以太网专线的统计复用特性。运营方可根据总带宽购买承诺信息速率（CIR）与峰值突发速率（PIR），在多个接入端口之间动态平衡闲忙时带宽余量，从而比固定点对点物理电路拥有更高的资源利用效率。</p><p>值得关注的是，在本站23家建档服务商中，共有11家明确标注采用 IEPL 路线，其中闪电鼠（<code>IEPL+内网专线</code>）与环球梯（<code>内网专线+IEPL</code>）还采用了复合描述。这种构型通常意味着服务商不仅在跨境段使用 IEPL，还在境内不同地区（如华东、华南或跨运营商接入节点）之间布置了高速内网互联通道，试图把跨网用户的第一跳流量提前汇聚后送入核心专线，降低单线入口带来的跨网丢包概率——当然，实际入口城市分布仍须购后按当地宽带实测检验。</p><p>同时从全库价格带观察，标注 IEPL 的11家服务商覆盖了从8元入门观察带（6家）、15–18元中阶均衡带（光年梯、极连云）到24–25元高阶带（闪跃、飞V、二猫云）。这体现出以太网专线统计复用所带来的商业灵活性：服务商既可以借助轻流量入门套餐把月付试错门槛降到个位数，也可以在较高价位提供更充沛的配额和并发保障，因此不能仅靠一个技术缩写就一概推定所有 IEPL 品牌属于同一档次，还须对照具体套餐条款区分。</p><p>在实际部署个人客户端时，用户同样需要核对服务商为 IEPL 节点配置的境内接入区域。部分品牌同时提供深圳、上海、北京等多地BGP入口，本地宽带就近接入往往比盲目挑选最低价套餐更能明显压缩首跳 RTT 与晚高峰握手丢包率。</p>
+        
+        
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>架构分层环节</th><th>承担主体</th><th>决定指标</th><th>日常影响权重</th></tr></thead><tbody><tr><td>国内第一跳（本地 → 入口）</td><td>用户家庭宽带 / 移动基站</td><td>跨网互联、局部小区拥塞与 Wi-Fi 干扰</td><td>决定基础起跳延迟与前段抖动</td></tr><tr><td>跨境核心段（入口 → 中继）</td><td>IEPL 二层以太网专线</td><td>运营商通道保障、服务商总带宽冗余与复用比</td><td>决定晚高峰能否避开公网国际拥塞</td></tr><tr><td>境外落地段（中继 → 目标）</td><td>境外数据中心 / 落地 IP</td><td>落地带宽、国际 BGP 路由与目标风控信誉</td><td>决定 AI 解锁、流媒体缓冲与下载峰值</td></tr></tbody></table></div>
+        
+      </section><section class="section-block article-prose" id="iepl-verification-methods">
+        <div class="section-head"><h2>三、普通用户验证 IEPL 实际可用性的工程实践</h2></div>
+        <p>由于市面上无法单靠节点名称里的文字就证实后台带宽采购量，消费者拿到任意一家 IEPL 服务商的订阅后，应当采取可复现的工程验证方法取代盲目看测速图。首先，在工作日上午 10:00 与晚间 21:00 两个反差时段分别测试同一组主力节点打开大型海外文档站和开源代码仓库的响应速度，观察晚高峰是否存在严重退化。</p><p>其次，结合<a href="/tech/latency-packet-loss-routing/">延迟与丢包分析</a>和站内提供的路由及故障诊断手册，检验本地宽带到境内入口第一跳的连通稳定性；对于经常连接美西或欧洲服务的应用，还需留意境外中继落地到目标区域之间的跨洋路由质量。建议新手在客户端避开高频自动切线组，手动锁定一个与自家宽带最契合的固定区域节点观察三至七天，再借助 <a href="/tools/ipinfo/">IPinfo.io</a> 核对出口归属是否稳定，确认不存在节点地区漂移或夜间丢包突增后再转为常规配置。全库11家标注 IEPL 的建档品牌详情可直接从下方规格列表跳转查阅。</p>
+        
+        
+        
+        
+      </section>
+        <section class="section-block" id="iepl-brands">
+        <div class="section-head">
+          <h2>全库标注 IEPL / 内网专线服务商（11 家）</h2>
+          <span class="section-sub">IEPL ARCHIVED LIST</span>
+        </div>
+        <div class="brands-grid"><article class="brand-card" data-brand-item data-name="闪电鼠" data-line="iepl" data-price="8" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-01</span>
+          <h3 class="brand-name"><a href="/brands/shandianshu/">闪电鼠</a></h3>
+        </div>
+        <span class="brand-price-tag">8元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL+内网专线</span>
+        <span class="badge-chip">VLESS</span>
+        <span class="badge-chip is-featured">重点观察样本</span>
+      </div>
+      <p class="brand-summary">本站重点观察的入门级混合专线服务商，8元/月起步并结合IEPL与内网专线架构，支持VLESS传输及优惠码 sd88。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="sd88">复制 sd88</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/shandianshu">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/shandianshu/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card is-mist" data-brand-item data-name="大佬云" data-line="iepl" data-price="8" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-02</span>
+          <h3 class="brand-name"><a href="/brands/dalaoyun/">大佬云</a></h3>
+        </div>
+        <span class="brand-price-tag">8元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">以8元/月入门定价切入的IEPL专线服务商，统一采用VLESS协议栈并提供优惠码 dly88。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="dly88">复制 dly88</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/dalaoyun">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/dalaoyun/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card" data-brand-item data-name="环球梯" data-line="iepl" data-price="8" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-03</span>
+          <h3 class="brand-name"><a href="/brands/huanqiuti/">环球梯</a></h3>
+        </div>
+        <span class="brand-price-tag">8元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">内网专线+IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">采用内网专线+IEPL架构的8元档服务商，支持VLESS协议并提供优惠码 hq66，适合作为多线路对比样本。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="hq66">复制 hq66</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/huanqiuti">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/huanqiuti/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card is-mist" data-brand-item data-name="云界线" data-line="iepl" data-price="8" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-04</span>
+          <h3 class="brand-name"><a href="/brands/yunjiexian/">云界线</a></h3>
+        </div>
+        <span class="brand-price-tag">8元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">定位8元/月起的中小流量入口，提供IEPL线路与VLESS传输支持，附带核验优惠码 yjx888。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="yjx888">复制 yjx888</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/yunjiexian">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/yunjiexian/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card" data-brand-item data-name="榴莲云" data-line="iepl" data-price="8" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-05</span>
+          <h3 class="brand-name"><a href="/brands/liulianyun/">榴莲云</a></h3>
+        </div>
+        <span class="brand-price-tag">8元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">8元起步档位中的IEPL服务商之一，支持VLESS协议并开放优惠码 ll88，适合轻量场景切入观察。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="ll88">复制 ll88</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/liulianyun">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/liulianyun/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card is-mist" data-brand-item data-name="神行加速" data-line="iepl" data-price="8" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-06</span>
+          <h3 class="brand-name"><a href="/brands/shenxingjiasu/">神行加速</a></h3>
+        </div>
+        <span class="brand-price-tag">8元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">面向预算敏感用户的8元档IEPL服务商，采用VLESS协议并提供优惠码 sx0077。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="sx0077">复制 sx0077</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/shenxingjiasu">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/shenxingjiasu/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card" data-brand-item data-name="极连云" data-line="iepl" data-price="18" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-07</span>
+          <h3 class="brand-name"><a href="/brands/jilianyun/">极连云</a></h3>
+        </div>
+        <span class="brand-price-tag">18元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">定位18元/月中阶均衡带的IEPL服务商，支持VLESS协议并提供优惠码 jly888。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="jly888">复制 jly888</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/jilianyun">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/jilianyun/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card is-mist" data-brand-item data-name="光年梯" data-line="iepl" data-price="15" data-has-coupon="0">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-09</span>
+          <h3 class="brand-name"><a href="/brands/guangnianti/">光年梯</a></h3>
+        </div>
+        <span class="brand-price-tag">15元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">15元/月起步的中阶IEPL专线服务商，支持VLESS协议，当前未提供额外优惠码。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码状态</span><span>未提供优惠码</span></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/guangnianti">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/guangnianti/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card" data-brand-item data-name="闪跃" data-line="iepl" data-price="24" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-10</span>
+          <h3 class="brand-name"><a href="/brands/shanyue/">闪跃</a></h3>
+        </div>
+        <span class="brand-price-tag">24元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">24元/月起步的高阶IEPL品牌，支持VLESS协议及优惠码 shanyue。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="shanyue">复制 shanyue</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/shanyue">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/shanyue/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card is-mist" data-brand-item data-name="飞V" data-line="iepl" data-price="25" data-has-coupon="1">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-14</span>
+          <h3 class="brand-name"><a href="/brands/feiv/">飞V</a></h3>
+        </div>
+        <span class="brand-price-tag">25元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">25元/月起步的高阶IEPL专线服务商，采用VLESS协议并开放优惠码 fly1111。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码核验</span><button type="button" class="btn btn-coupon" data-copy-coupon="fly1111">复制 fly1111</button></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/feiv">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/feiv/">了解品牌详情</a>
+      </div>
+    </div>
+  </article><article class="brand-card" data-brand-item data-name="二猫云" data-line="iepl" data-price="25" data-has-coupon="0">
+    <div>
+      <div class="brand-card-top">
+        <div>
+          <span class="brand-code">AIO-17</span>
+          <h3 class="brand-name"><a href="/brands/ermaoyun/">二猫云</a></h3>
+        </div>
+        <span class="brand-price-tag">25元/月</span>
+      </div>
+      <div class="brand-badges">
+        <span class="badge-chip is-iepl">IEPL</span>
+        <span class="badge-chip">VLESS</span>
+        
+      </div>
+      <p class="brand-summary">25元/月起步的IEPL专线服务商，支持VLESS协议，当前未收录优惠码。</p>
+    </div>
+    <div>
+      <div class="brand-coupon-row"><span>优惠码状态</span><span>未提供优惠码</span></div>
+      <div class="brand-actions">
+        <a class="btn btn-sm btn-primary" href="/go/ermaoyun">官方购买</a>
+        <a class="btn btn-sm btn-outline" href="/brands/ermaoyun/">了解品牌详情</a>
+      </div>
+    </div>
+  </article></div>
+      </section>
+        <section class="section-block" id="tech-related-cluster">
+      <div class="section-head">
+        <h2>关联技术专题与上下游知识延伸</h2>
+        <span class="section-sub">RELATED TECH ARTICLES</span>
+      </div>
+      <div class="hub-grid">
+        <a class="hub-card" href="/tech/iplc/">
+              <strong>IPLC专线技术深入剖析：点对点私有电路特性、刚性带宽成本与高稳定性应用场景</strong>
+              <span>讲解 IPLC 国际私有出租电路的点对点物理/逻辑端接原理、零动态路由跳变优势，解释为何9家高阶品牌集中在20–30元价位段。</span>
+            </a><a class="hub-card" href="/tech/iepl-vs-iplc/">
+              <strong>IEPL与IPLC差异全维度对比：架构原理、成本结构、适用场景与23家样本分布</strong>
+              <span>把市面上最易混淆的两种专线架构放在同一张工程对比表上，从链路层协议、资源弹性、23家价格分布到实际工作流给出清晰决策基准。</span>
+            </a><a class="hub-card" href="/tech/latency-packet-loss-routing/">
+              <strong>延迟、丢包与路由分析实战：看懂RTT抖动、BGP回程跳数与真实吞吐瓶颈</strong>
+              <span>打破“只看静态 Ping 值高低选节点”的初级误区，深入讲解往返时延（RTT）、延迟方差（Jitter）、TCP丢包退避与跨境路由追踪（Traceroute）的解读方法。</span>
+            </a><a class="hub-card" href="/iepl-iplc-guide/">
+              <strong>IEPL与IPLC线路技术专题：二层专线与点对点电路原理及选型对照</strong>
+              <span>系统对比 IEPL 与 IPLC 的二层传输机制、价格分布与三段式验证法。</span>
+            </a>
+      </div>
+    </section>
+        
+        <section class="section-block" id="faq-section">
+    <div class="section-head">
+      <h2>常见问题与边界说明</h2>
+      <span class="section-sub">FAQ // 4 ITEMS</span>
+    </div>
+    <div class="faq-list">
+      <article class="faq-item">
+            <h3>IEPL 专线节点是不是在客户端测 Ping 延迟一定非常低且不会超时？</h3>
+            <p>不一定。一方面，许多入口中继服务器会主动禁用 ICMP Ping 回应以防止恶意端口扫描，因此传统 Ping 超时不代表节点故障；另一方面，如果用户的本地网络跨省跨网访问某个远距离入口，第一跳公网延迟依然会叠加到总延迟上。判断可用性应看代理内核实际的 HTTP/TLS 握手响应时间。</p>
+          </article><article class="faq-item">
+            <h3>8元起步的 IEPL 服务商与25元起步的 IEPL 服务商技术原理相同吗？</h3>
+            <p>二层专线传输的基本通信原理是一致的，价差主要源于不同服务商分配给基础套餐的月流量总额、设备并发数限制、境外落地成本以及单机用户复用率控制策略。具体规格指标需在各自官网套餐卡片中对比核实。</p>
+          </article><article class="faq-item">
+            <h3>IEPL 线路会受到本地路由器或客户端 DNS 设置的影响吗？</h3>
+            <p>会严重受到影响。IEPL 只负责把已经建立加密隧道的数据稳妥送达境外中继；如果本地客户端没有正确接管域名解析，域名在出门第一步就被污染了，数据包照样无法正确打开目标网页。建议同步参阅 DNS 解析与防泄漏指南优化配置。</p>
+          </article><article class="faq-item">
+            <h3>标注 IEPL 的服务商在机场情报观察站一共有多少家？</h3>
+            <p>在全库23家统一建档服务商中，共有11家标注为 IEPL 或混合 IEPL（含闪电鼠、大佬云、环球梯、云界线、榴莲云、神行加速、极连云、光年梯、闪跃、飞V、二猫云），覆盖8元至25元多个预算梯队。</p>
+          </article>
+    </div>
+  </section>
+        <div class="disclosure-banner">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</div>
+      </article>
+    
+    </main>
+
+    <aside class="right-rail" aria-label="右侧关联情报与专题">
+      <section class="rail-card">
+      <h2 class="rail-title">本页章节目录</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#iepl-l2-architecture">一、IEPL 的二层以太网本质：摆脱公网 BGP 队列争抢的专有传输平面</a></li><li><a class="toc-link" href="#iepl-cir-pir-and-hybrid">二、统计复用、承诺速率与「IEPL+内网专线」复合架构解析</a></li><li><a class="toc-link" href="#iepl-verification-methods">三、普通用户验证 IEPL 实际可用性的工程实践</a></li><li><a class="toc-link" href="#iepl-brands">11家IEPL服务商档案</a></li><li><a class="toc-link" href="#faq-section">常见问题（FAQ）</a></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">关联深度研究档案</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/iplc/">T-02 · IPLC专线技术深入剖析：点对点私有电路特性、刚性带宽成本与高稳定性应用场景</a><span>专线传输架构 · 7 分钟</span></li><li class="rail-link-item"><a href="/tech/iepl-vs-iplc/">T-03 · IEPL与IPLC差异全维度对比：架构原理、成本结构、适用场景与23家样本分布</a><span>专线传输架构 · 7 分钟</span></li><li class="rail-link-item"><a href="/tech/latency-packet-loss-routing/">T-10 · 延迟、丢包与路由分析实战：看懂RTT抖动、BGP回程跳数与真实吞吐瓶颈</a><span>DNS与路由诊断 · 7 分钟</span></li>
+      </ul>
+    </section><section class="rail-card">
+      <h2 class="rail-title">相关频道与专题</h2>
+      <ul class="rail-links">
+        <li class="rail-link-item"><a href="/tech/iepl-vs-iplc/">IEPL与IPLC差异对比</a><span>两类专线成本与负载边界对比</span></li><li class="rail-link-item"><a href="/tech/vless-reality/">VLESS与Reality专题</a><span>现代协议栈与兼容性清单</span></li><li class="rail-link-item"><a href="/lab/network-tools/">网络工具实验室</a><span>使用延迟、路由与防泄漏工具</span></li>
+      </ul>
+    </section><section class="rail-card is-sand">
+    <h2 class="rail-title">建档品牌直达速览</h2>
+    <div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/shandianshu/">闪电鼠</a></strong>
+            <span>8元/月 · IEPL+内网专线</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/shandianshu">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/dalaoyun/">大佬云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/dalaoyun">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/huanqiuti/">环球梯</a></strong>
+            <span>8元/月 · 内网专线+IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/huanqiuti">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/yunjiexian/">云界线</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/yunjiexian">查看套餐</a>
+        </div><div class="rail-brand-row">
+          <div class="rail-brand-info">
+            <strong><a href="/brands/liulianyun/">榴莲云</a></strong>
+            <span>8元/月 · IEPL</span>
+          </div>
+          <a class="btn btn-sm btn-primary" href="/go/liulianyun">查看套餐</a>
+        </div>
+  </section><section class="rail-card">
+    <h2 class="rail-title">编辑准则与披露</h2>
+    <p style="font-size:12px;color:var(--ink-secondary);margin:0;">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+  </section>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-bar">
+        <a class="footer-logo-link" href="/" aria-label="返回机场情报观察站首页">
+          <img src="/assets/logo-dark.svg" alt="机场情报观察站 AIRPORT INTELLIGENCE OBSERVATORY Logo" width="224" height="40">
+        </a>
+        <p class="footer-text">商业披露与编辑准则：本站收录的23家服务商均采用「价格透明度、线路架构披露、协议栈支持、优惠核验与待核实边界」统一观察框架建档，默认按编辑档案序列呈现。部分站内直达入口包含商业合作推介参数，用户经由站内跳转产生的订阅可能为本站带来维护收益，但不影响技术参数记录与未核实字段的客观标注。本站不编造测速跑分、节点总数或未披露的退款承诺。</p>
+      </div>
+      <div class="footer-columns">
+        <div>
+          <div class="footer-col-title">情报观察</div>
+          <ul class="footer-col-list">
+            <li><a href="/about/">关于观察站</a></li>
+            <li><a href="/brands/">机场品牌档案</a></li>
+            <li><a href="/recommendations/">机场推荐研究</a></li>
+            <li><a href="/reviews/">机场评测资料</a></li>
+            <li><a href="/articles/">最新研究文章</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">线路与技术</div>
+          <ul class="footer-col-list">
+            <li><a href="/tech/iepl/">IEPL线路</a></li>
+            <li><a href="/tech/iplc/">IPLC线路</a></li>
+            <li><a href="/tech/vless-reality/">VLESS与Reality</a></li>
+            <li><a href="/tech/dns-diagnostics/">DNS与网络诊断</a></li>
+            <li><a href="/lab/network-tools/">网络工具大全</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">客户端与应用</div>
+          <ul class="footer-col-list">
+            <li><a href="/clients/">客户端教程中心</a></li>
+            <li><a href="/clients/windows/">Windows教程</a></li>
+            <li><a href="/clients/macos/">macOS教程</a></li>
+            <li><a href="/clients/linux/">Linux教程</a></li>
+            <li><a href="/clients/android/">Android教程</a></li>
+            <li><a href="/clients/ios/">iOS</a> 与 <a href="/clients/ipados/">iPadOS</a></li>
+            <li><a href="/lab/ai-tools/">AI工具观察</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">规范与声明</div>
+          <ul class="footer-col-list">
+            <li><a href="/evaluation-standards/">评测标准</a></li>
+            <li><a href="/commercial-disclosure/">商业合作声明</a></li>
+            <li><a href="/privacy-policy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/contact/">联系方式</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom-meta">
+        <span>机场情报观察站 · AIRPORT INTELLIGENCE OBSERVATORY</span>
+        <span>站点域名：https://jichangqingbao.click · 校订更新：2026-12-18 · 联络：editorial@jichangqingbao.click</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
